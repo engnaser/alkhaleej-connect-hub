@@ -857,7 +857,12 @@ function DesignsPage() {
               <span className="hidden sm:inline">خروج</span>
             </button>
           ) : (
-            <Link to="/auth" className="premium-btn premium-btn-outline" aria-label="دخول المسؤول">
+            <Link
+              to="/auth"
+              search={{ next: "" }}
+              className="premium-btn premium-btn-outline"
+              aria-label="دخول المسؤول"
+            >
               <Settings2 className="h-4 w-4" />
               <span className="hidden sm:inline">دخول المسؤول</span>
             </Link>

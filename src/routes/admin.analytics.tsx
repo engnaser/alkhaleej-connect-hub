@@ -205,7 +205,7 @@ function AdminAnalyticsPage() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    navigate({ to: "/auth" });
+    navigate({ to: "/auth", search: { next: "" } });
   };
 
   if (authState.status === "loading") {
@@ -223,6 +223,7 @@ function AdminAnalyticsPage() {
         <p className="text-sm font-bold">لوحة الإدارة محمية. سجّل الدخول كمشرف أولًا.</p>
         <Link
           to="/auth"
+          search={{ next: "" }}
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
         >
           الذهاب لتسجيل الدخول
