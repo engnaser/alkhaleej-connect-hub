@@ -8,6 +8,9 @@ import {
   Download,
   MessageCircle,
   ArrowLeft,
+  ArrowUp,
+  ArrowDown,
+  Search,
   Phone,
   Image as ImageIcon,
   Send,
@@ -31,9 +34,9 @@ import {
   Gem,
   Building2,
 } from "lucide-react";
-import logoKhalij from "@/assets/logo-khalij.png";
+import { useIsAdmin } from "@/hooks/use-is-admin";
+import { supabase } from "@/integrations/supabase/client";
 import { COUNTRIES } from "@/data/countries";
-
 
 export const Route = createFileRoute("/services")({
   validateSearch: (search: Record<string, unknown>): { dial?: string } => ({
@@ -58,11 +61,10 @@ export const Route = createFileRoute("/services")({
       },
       { property: "og:url", content: "https://alkhaleej-connect-hub.lovable.app/services" },
     ],
-      links: [{ rel: "canonical", href: "https://alkhaleej-connect-hub.lovable.app/services" }],
+    links: [{ rel: "canonical", href: "https://alkhaleej-connect-hub.lovable.app/services" }],
   }),
   component: ServicesPage,
 });
-
 
 const WHATSAPP = "967775608601";
 
@@ -152,8 +154,6 @@ const SERVICES = [
     cta: "ابدأ الآن",
   },
 
-
-
   {
     icon: Coins,
     title: "أسعار صرف الريال اليمني",
@@ -199,9 +199,9 @@ const SERVICES = [
   {
     icon: Wand2,
     title: "توليد الصور بالذكاء الاصطناعي",
-    desc: "أنشئ صوراً احترافية من وصف نصي بالعربية خلال ثوانٍ، بمعاينة مباشرة أثناء التوليد.",
+    desc: "مولّد الصور المدفوع بمعاينة مباشرة أثناء التوليد، متاح للمسؤول فقط.",
     to: "/image-generator" as const,
-    cta: "ابدأ التوليد",
+    cta: "دخول المسؤول",
   },
   {
     icon: Palette,
@@ -213,9 +213,9 @@ const SERVICES = [
   {
     icon: Megaphone,
     title: "مساعد كتابة المحتوى التسويقي",
-    desc: "أداة ذكية لصياغة نصوص إعلانية جذابة لمنتجاتك جاهزة للنشر على واتساب والسوشيال ميديا.",
+    desc: "صياغة نصوص إعلانية بالذكاء الاصطناعي، متاحة للمسؤول فقط.",
     to: "/marketing-writer" as const,
-    cta: "ابدأ الكتابة",
+    cta: "دخول المسؤول",
   },
   {
     icon: Wand2,
@@ -240,13 +240,12 @@ function ServicesPage() {
   const { dial } = Route.useSearch();
   const { isAdmin } = useIsAdmin();
   const [meta, setMeta] = useState<Record<string, ServiceMeta>>({});
+  const [serviceQuery, setServiceQuery] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabase
-        .from("site_service_order")
-        .select("service_key, sort_order");
+      const { data } = await supabase.from("site_service_order").select("service_key, sort_order");
       if (cancelled) return;
       const map: Record<string, ServiceMeta> = {};
       for (const row of (data ?? []) as Array<{ service_key: string; sort_order: number | null }>) {
@@ -269,6 +268,18 @@ function ServicesPage() {
     return list;
   }, [meta]);
 
+  const visibleServices = useMemo(
+    () =>
+      isAdmin || !serviceQuery.trim()
+        ? orderedServices
+        : orderedServices.filter(({ s }) =>
+            `${s.title} ${s.desc}`
+              .toLocaleLowerCase()
+              .includes(serviceQuery.trim().toLocaleLowerCase()),
+          ),
+    [orderedServices, isAdmin, serviceQuery],
+  );
+
   const move = async (title: string, direction: -1 | 1) => {
     const i = orderedServices.findIndex((x) => x.s.title === title);
     const j = i + direction;
@@ -286,7 +297,6 @@ function ServicesPage() {
   };
 
   return (
-
     <div dir="rtl" className="min-h-screen bg-background text-foreground">
       {/* HEADER */}
       <SiteHeader
@@ -308,44 +318,57 @@ function ServicesPage() {
           </div>
         )}
         {/* HERO */}
-        <section className="relative overflow-hidden border-b border-border">
-          <div
-            className="absolute inset-0 -z-10"
-            style={{
-              background:
-                "radial-gradient(1200px 600px at 80% -10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 60%), radial-gradient(900px 500px at 10% 10%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 60%)",
-            }}
-          />
-
-          <div className="mx-auto max-w-7xl px-4 py-14 text-center sm:px-6 lg:px-8">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
-              مركز الخدمات
-            </div>
-            <h1 className="text-balance text-3xl font-black text-primary sm:text-5xl">
-              جميع خدمات الموقع
+        <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+          <div className="premium-page-banner">
+            <span className="premium-eyebrow">
+              <Sparkles className="h-4 w-4" /> مركز الخدمات
+            </span>
+            <h1 className="mt-4 text-4xl font-black leading-tight sm:text-5xl">
+              خدماتك الرقمية <span className="premium-gold">بين يديك.</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              هنا تجد جميع خدمات التصميم والتخصيص المتاحة في الخليج تيليكوم،
-              بالإضافة إلى أداة جديدة لمراسلة أي رقم عبر واتساب بدون الحاجة
-              لحفظه.
+            <p className="mt-4 max-w-xl text-sm leading-loose text-white/75 sm:text-base">
+              من الاستعلامات والاتصالات إلى التحويل والتصميم، ادخل إلى الخدمة التي تحتاجها مباشرة.
             </p>
           </div>
         </section>
 
         {/* SERVICES GRID */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <section className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
+          {!isAdmin && (
+            <label className="premium-search">
+              <Search className="h-5 w-5 shrink-0 text-primary" />
+              <input
+                type="search"
+                value={serviceQuery}
+                onChange={(e) => setServiceQuery(e.target.value)}
+                placeholder="ابحث عن خدمة أو أداة..."
+                aria-label="البحث في الخدمات"
+              />
+            </label>
+          )}
+          <p className="mt-5 mb-4 text-sm font-semibold text-muted-foreground" aria-live="polite">
+            {visibleServices.length} خدمة
+          </p>
+          {visibleServices.length === 0 && (
+            <div className="premium-empty">
+              لا توجد خدمات مطابقة.{" "}
+              <button
+                onClick={() => setServiceQuery("")}
+                className="font-bold text-primary underline"
+              >
+                عرض الكل
+              </button>
+            </div>
+          )}
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {orderedServices.map(({ s }, idx) => {
+            {visibleServices.map(({ s }, idx) => {
               const Inner = (
                 <>
                   <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary">
                     <s.icon className="h-6 w-6" />
                   </div>
-                  <h3 className="text-lg font-extrabold text-foreground">
-                    {s.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  <h3 className="text-lg font-extrabold text-foreground">{s.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                     {s.desc}
                   </p>
                   <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary">
@@ -355,7 +378,7 @@ function ServicesPage() {
                 </>
               );
               const className =
-                "group block rounded-2xl border border-border bg-card p-6 text-right shadow-[var(--shadow-card)] transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-[var(--shadow-elevated)]";
+                "premium-service-card group flex h-full flex-col rounded-2xl border border-border bg-card p-6 text-right shadow-[var(--shadow-card)] transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-[var(--shadow-elevated)]";
               const href = "href" in s ? (s.href as string | undefined) : undefined;
               const to = "to" in s ? (s.to as string | undefined) : undefined;
               const card = href ? (
@@ -403,12 +426,8 @@ function ServicesPage() {
           </div>
         </section>
 
-
         {/* WHATSAPP TOOL */}
-        <section
-          id="whatsapp-tool"
-          className="border-y border-border bg-secondary/40 scroll-mt-24"
-        >
+        <section id="whatsapp-tool" className="border-y border-border bg-secondary/40 scroll-mt-24">
           <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="text-center">
               <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
@@ -418,8 +437,7 @@ function ServicesPage() {
                 مراسلة رقم عبر واتساب
               </h2>
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-                أرسل رسالة واتساب لأي رقم مباشرة بدون الحاجة لحفظه في جهات
-                الاتصال.
+                أرسل رسالة واتساب لأي رقم مباشرة بدون الحاجة لحفظه في جهات الاتصال.
               </p>
             </div>
 
@@ -442,9 +460,7 @@ function ServicesPage() {
                 "linear-gradient(135deg, var(--primary) 0%, color-mix(in oklab, var(--primary) 70%, black) 100%)",
             }}
           >
-            <h2 className="text-2xl font-black text-white sm:text-3xl">
-              جاهز تبدأ تصميمك؟
-            </h2>
+            <h2 className="text-2xl font-black text-white sm:text-3xl">جاهز تبدأ تصميمك؟</h2>
             <p className="mx-auto mt-3 max-w-xl text-sm text-white/85 sm:text-base">
               اختر قالبك المفضل وأضف اسمك ورقمك للحصول على تصميم احترافي فوري.
             </p>
@@ -481,11 +497,7 @@ const COUNTRY_CODES = COUNTRIES.map((c) => ({
   iso: c.iso,
 }));
 
-export function WhatsAppMessenger({
-  initialCountry,
-}: {
-  initialCountry?: string;
-}) {
+export function WhatsAppMessenger({ initialCountry }: { initialCountry?: string }) {
   const [country, setCountry] = useState(initialCountry || "+967");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
@@ -515,9 +527,7 @@ export function WhatsAppMessenger({
     }
 
     const base = `https://wa.me/${fullNumber}`;
-    const url = message.trim()
-      ? `${base}?text=${encodeURIComponent(message.trim())}`
-      : base;
+    const url = message.trim() ? `${base}?text=${encodeURIComponent(message.trim())}` : base;
 
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -525,9 +535,7 @@ export function WhatsAppMessenger({
   return (
     <form onSubmit={handleOpen} className="space-y-4" dir="rtl">
       <div>
-        <label className="mb-2 block text-sm font-bold text-foreground">
-          رقم الهاتف
-        </label>
+        <label className="mb-2 block text-sm font-bold text-foreground">رقم الهاتف</label>
         <div className="flex gap-2">
           <select
             value={country}

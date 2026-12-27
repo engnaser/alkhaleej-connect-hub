@@ -1,5 +1,6 @@
 import { createParser } from "eventsource-parser";
 import { flushSync } from "react-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 type ImageEventPayload =
   | {
@@ -20,9 +21,12 @@ export async function streamImage(
   prompt: string,
   onFrame: (dataUrl: string, isFinal: boolean) => void,
 ): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("يرجى تسجيل دخول المسؤول أولاً");
   const res = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ prompt }),
   });
   if (!res.ok || !res.body) {
@@ -42,8 +46,7 @@ export async function streamImage(
       }
       if (event.event === "error" || payload?.type === "error") {
         streamError =
-          (payload as { error?: { message?: string } })?.error?.message ??
-          "فشل توليد الصورة";
+          (payload as { error?: { message?: string } })?.error?.message ?? "فشل توليد الصورة";
         return;
       }
       if (
@@ -54,10 +57,7 @@ export async function streamImage(
       if (!payload) return;
       const isFinal = event.event === "image_generation.completed";
       flushSync(() => {
-        onFrame(
-          `data:image/png;base64,${(payload as { b64_json: string }).b64_json}`,
-          isFinal,
-        );
+        onFrame(`data:image/png;base64,${(payload as { b64_json: string }).b64_json}`, isFinal);
       });
       if (isFinal) sawCompleted = true;
     },

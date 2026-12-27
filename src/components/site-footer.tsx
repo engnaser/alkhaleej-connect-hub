@@ -14,8 +14,7 @@ import {
 } from "lucide-react";
 import logoKhalij from "@/assets/logo-khalij.png";
 
-const ANDROID_URL =
-  "https://play.google.com/store/apps/details?id=alkhalijtele.comapp&hl=ar";
+const ANDROID_URL = "https://play.google.com/store/apps/details?id=alkhalijtele.comapp&hl=ar";
 const IOS_URL = "https://alkhalijtw.yemoney.net/";
 const WHATSAPP_URL = "https://wa.me/967781635755";
 
@@ -32,20 +31,22 @@ const SOCIALS = [
   { label: "تويتر", href: "#", Icon: Twitter },
 ];
 
-const openExternalLink = (href: string, label?: string) => (event: MouseEvent<HTMLAnchorElement>) => {
-  if (!href || href === "#") return;
+const openExternalLink =
+  (href: string, label?: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!href || href === "#") return;
 
-  event.preventDefault();
-  void import("@/lib/analytics").then((m) =>
-    m.trackEvent({ event_type: "external_link", meta: { href, label: label ?? null } }),
-  );
-  const openedWindow = window.open(href, "_blank", "noopener,noreferrer");
-  openedWindow?.focus();
-};
+    event.preventDefault();
+    void import("@/lib/analytics").then((m) =>
+      m.trackEvent({ event_type: "external_link", meta: { href, label: label ?? null } }),
+    );
+    const openedWindow = window.open(href, "_blank", "noopener,noreferrer");
+    openedWindow?.focus();
+  };
 
 const QUICK_LINKS: { label: string; to: string }[] = [
   { label: "الرئيسية", to: "/" },
   { label: "التصاميم", to: "/designs" },
+  { label: "الخدمات", to: "/services" },
   { label: "صوري", to: "/my-photos" },
   { label: "سياسة الخصوصية", to: "/privacy" },
   { label: "الشروط والأحكام", to: "/terms" },
@@ -57,7 +58,7 @@ export function SiteFooter() {
   return (
     <footer
       dir="rtl"
-      className="relative border-t border-primary/20 bg-secondary text-foreground sm:bg-surface"
+      className="premium-footer relative border-t border-primary/20 bg-secondary text-foreground"
     >
       {/* top accent line */}
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-primary/60 to-transparent" />
@@ -72,13 +73,10 @@ export function SiteFooter() {
                 alt="الخليج تيليكوم"
                 className="h-12 w-12 rounded-full ring-2 ring-primary/50"
               />
-              <h3 className="text-xl font-black text-primary">
-                الخليج تيليكوم
-              </h3>
+              <h3 className="text-xl font-black text-primary">الخليج تيليكوم</h3>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-foreground/80">
-              منصة احترافية لتخصيص الصور وإدخال البيانات عليها بأسلوب عصري
-              ومنظم.
+              منصة احترافية لتخصيص الصور وإدخال البيانات عليها بأسلوب عصري ومنظم.
             </p>
           </div>
 
@@ -183,12 +181,8 @@ export function SiteFooter() {
                   <Apple className="h-5 w-5" />
                 </span>
                 <span className="flex flex-col leading-tight">
-                  <span className="text-[11px] text-foreground/75">
-                    حمّل من
-                  </span>
-                  <span className="text-sm font-extrabold text-foreground">
-                    App Store
-                  </span>
+                  <span className="text-[11px] text-foreground/75">حمّل من</span>
+                  <span className="text-sm font-extrabold text-foreground">App Store</span>
                 </span>
               </a>
 
@@ -203,12 +197,8 @@ export function SiteFooter() {
                   <Smartphone className="h-5 w-5" />
                 </span>
                 <span className="flex flex-col leading-tight">
-                  <span className="text-[11px] text-foreground/75">
-                    حمّل من
-                  </span>
-                  <span className="text-sm font-extrabold text-foreground">
-                    Google Play
-                  </span>
+                  <span className="text-[11px] text-foreground/75">حمّل من</span>
+                  <span className="text-sm font-extrabold text-foreground">Google Play</span>
                 </span>
               </a>
             </div>

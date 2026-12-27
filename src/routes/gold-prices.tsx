@@ -10,6 +10,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -119,6 +120,7 @@ function GoldPricesPage() {
   const [copied, setCopied] = useState<string | null>(null);
   const [selectedKarat, setSelectedKarat] = useState("24");
   const [city, setCity] = useState<City>("صنعاء");
+  const { isAdmin } = useIsAdmin();
   const sync = useServerFn(syncGoldPrices);
 
   const load = useCallback(async () => {
@@ -153,6 +155,10 @@ function GoldPricesPage() {
     setError(null);
     setMessage(null);
     try {
+      if (!isAdmin) {
+        await load();
+        return;
+      }
       const res = await sync();
       setMessage(`تم التحديث بنجاح: ${res.count} عيار.`);
       await load();
@@ -261,7 +267,7 @@ function GoldPricesPage() {
               <RefreshCw
                 className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
               />
-              {syncing ? "جاري التزامن..." : "تزامن الأسعار"}
+              {syncing ? "جاري التحديث..." : isAdmin ? "تزامن الأسعار" : "تحديث العرض"}
             </button>
           </div>
         </div>
