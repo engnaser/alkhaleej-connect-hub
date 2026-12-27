@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { canUsePaidAi } from "@/lib/paid-ai-access.server";
 
 export type MarketingInput = {
   product: string;
@@ -43,14 +45,26 @@ function buildPrompt(d: MarketingInput) {
 }
 
 export const generateMarketingCopy = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => {
     const d = input as MarketingInput;
     if (!d || typeof d.product !== "string" || !d.product.trim()) {
       throw new Error("الرجاء إدخال اسم المنتج أو الخدمة");
     }
+    for (const [field, value] of Object.entries(d)) {
+      if (
+        !["product", "audience", "tone", "platform", "offer", "language"].includes(field) ||
+        (value !== undefined && (typeof value !== "string" || value.length > 1000))
+      ) {
+        throw new Error("بيانات الإدخال غير صالحة أو طويلة جدًا");
+      }
+    }
     return d;
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    if (!(await canUsePaidAi(context.supabase, context.userId))) {
+      throw new Error("هذه الأداة متاحة للمسؤول فقط");
+    }
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("مفتاح الذكاء الاصطناعي غير مهيأ");
 
@@ -80,8 +94,7 @@ export const generateMarketingCopy = createServerFn({ method: "POST" })
       throw new Error("انتهت رصيدة الذكاء الاصطناعي. يرجى التواصل مع الدعم.");
     }
     if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      throw new Error(`فشل توليد المحتوى: ${res.status} ${text.slice(0, 200)}`);
+      throw new Error("فشل توليد المحتوى، حاول لاحقًا");
     }
 
     const json = (await res.json()) as {
