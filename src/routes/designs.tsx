@@ -1,12 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Download, EyeOff, LogOut, Settings2, Sparkles, Trash2, X } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
+import {
+  ArrowDown,
+  ArrowUp,
+  Download,
+  EyeOff,
+  LogOut,
+  Settings2,
+  Sparkles,
+  Trash2,
+  X,
+  Search,
+} from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyAdminStatus } from "@/lib/admin.functions";
 import { saveMyPhoto } from "@/lib/my-photos";
-import logoKhalij from "@/assets/logo-khalij.png";
 import posterSabah from "@/assets/poster-sabah.jpg?format=webp&quality=72&as=src";
 import posterMasaa from "@/assets/poster-masaa.jpg?format=webp&quality=72&as=src";
 import posterJumaa from "@/assets/poster-jumaa.jpg?format=webp&quality=72&as=src";
@@ -60,7 +71,6 @@ export const Route = createFileRoute("/designs")({
   component: DesignsPage,
 });
 
-
 type FieldDef = {
   key: string;
   label: string;
@@ -72,13 +82,13 @@ type FieldDef = {
 };
 
 type FieldLayout = {
-  x: number;       // center x in %
-  y: number;       // center y in %
-  size: number;    // font size in % of image height
+  x: number; // center x in %
+  y: number; // center y in %
+  size: number; // font size in % of image height
   color: string;
   dir: "rtl" | "ltr";
   weight?: number; // css font weight (default 800)
-  mono?: boolean;  // monospace font (good for phone numbers)
+  mono?: boolean; // monospace font (good for phone numbers)
   maxWidth?: number; // max text width in % of image width
 };
 
@@ -102,158 +112,528 @@ type Template = {
 };
 
 const SIMPLE_FIELDS: FieldDef[] = [
-  { key: "name", label: "الاسم الكامل", placeholder: "مثال: محمد علي الأحمدي", type: "text", dir: "rtl", maxLength: 40, required: true },
-  { key: "phone", label: "رقم الجوال", placeholder: "+967 7XX XXX XXX", type: "tel", dir: "ltr", maxLength: 20, required: true },
+  {
+    key: "name",
+    label: "الاسم الكامل",
+    placeholder: "مثال: محمد علي الأحمدي",
+    type: "text",
+    dir: "rtl",
+    maxLength: 40,
+    required: true,
+  },
+  {
+    key: "phone",
+    label: "رقم الجوال",
+    placeholder: "+967 7XX XXX XXX",
+    type: "tel",
+    dir: "ltr",
+    maxLength: 20,
+    required: true,
+  },
 ];
 
 const MAWLOUD_FIELDS: FieldDef[] = [
-  { key: "name", label: "اسم صاحب الاهداء", placeholder: "مثال: عبدالله", type: "text", dir: "rtl", maxLength: 30, required: true },
-  { key: "sender", label: "تهنئة مقدمة من", placeholder: "اسم مقدم التهنئة", type: "text", dir: "rtl", maxLength: 40, required: true },
-  { key: "phone", label: "رقم الجوال", placeholder: "+967 7XX XXX XXX", type: "tel", dir: "ltr", maxLength: 20 },
-  { key: "note", label: "كلمة تهنئة (اختياري)", placeholder: "ألف ألف مبروك", type: "textarea", dir: "rtl", maxLength: 120 },
+  {
+    key: "name",
+    label: "اسم صاحب الاهداء",
+    placeholder: "مثال: عبدالله",
+    type: "text",
+    dir: "rtl",
+    maxLength: 30,
+    required: true,
+  },
+  {
+    key: "sender",
+    label: "تهنئة مقدمة من",
+    placeholder: "اسم مقدم التهنئة",
+    type: "text",
+    dir: "rtl",
+    maxLength: 40,
+    required: true,
+  },
+  {
+    key: "phone",
+    label: "رقم الجوال",
+    placeholder: "+967 7XX XXX XXX",
+    type: "tel",
+    dir: "ltr",
+    maxLength: 20,
+  },
+  {
+    key: "note",
+    label: "كلمة تهنئة (اختياري)",
+    placeholder: "ألف ألف مبروك",
+    type: "textarea",
+    dir: "rtl",
+    maxLength: 120,
+  },
 ];
 
 const SIMPLE_LAYOUT: Record<string, FieldLayout> = {
-  name:  { x: 32, y: 56.5, size: 3, color: "#ffffff", dir: "rtl", weight: 900, maxWidth: 44 },
-  phone: { x: 32, y: 61.5, size: 3, color: "#ffffff", dir: "ltr", weight: 800, mono: true, maxWidth: 44 },
+  name: { x: 32, y: 56.5, size: 3, color: "#ffffff", dir: "rtl", weight: 900, maxWidth: 44 },
+  phone: {
+    x: 32,
+    y: 61.5,
+    size: 3,
+    color: "#ffffff",
+    dir: "ltr",
+    weight: 800,
+    mono: true,
+    maxWidth: 44,
+  },
 };
 
 const EID_MOSQUE_LAYOUT: Record<string, FieldLayout> = {
-  name:  { x: 23.5, y: 83.5, size: 2.2, color: "#ffffff", dir: "rtl", weight: 900, maxWidth: 44 },
-  phone: { x: 23.5, y: 88,   size: 2.2, color: "#ffffff", dir: "ltr", weight: 800, mono: true, maxWidth: 44 },
+  name: { x: 23.5, y: 83.5, size: 2.2, color: "#ffffff", dir: "rtl", weight: 900, maxWidth: 44 },
+  phone: {
+    x: 23.5,
+    y: 88,
+    size: 2.2,
+    color: "#ffffff",
+    dir: "ltr",
+    weight: 800,
+    mono: true,
+    maxWidth: 44,
+  },
 };
 
 const TEMPLATES: Template[] = [
-  { id: "sabah",   title: "صباح الخير",  occasion: "تحية الصباح",       src: posterSabah,   fields: SIMPLE_FIELDS, defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" }, layout: SIMPLE_LAYOUT },
   {
-    id: "khalij-agent-badge", title: "وكيل معتمد وموزع رئيسي", occasion: "الخليج تيليكوم — لكل شبكات الاتصالات", src: posterKhalijAgentBadge.url,
+    id: "sabah",
+    title: "صباح الخير",
+    occasion: "تحية الصباح",
+    src: posterSabah,
+    fields: SIMPLE_FIELDS,
+    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
+    layout: SIMPLE_LAYOUT,
+  },
+  {
+    id: "khalij-agent-badge",
+    title: "وكيل معتمد وموزع رئيسي",
+    occasion: "الخليج تيليكوم — لكل شبكات الاتصالات",
+    src: posterKhalijAgentBadge.url,
     fields: [],
     defaults: {},
     layout: {},
   },
   {
-    id: "khalij-pos-badge", title: "نقطة بيع معتمدة", occasion: "الخليج تيليكوم — لكل شبكات الاتصالات", src: posterKhalijPosBadge.url,
+    id: "khalij-pos-badge",
+    title: "نقطة بيع معتمدة",
+    occasion: "الخليج تيليكوم — لكل شبكات الاتصالات",
+    src: posterKhalijPosBadge.url,
     fields: [],
     defaults: {},
     layout: {},
   },
 
-  { id: "masaa",   title: "مساء الخير",  occasion: "تحية المساء",       src: posterMasaa,   fields: SIMPLE_FIELDS, defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" }, layout: SIMPLE_LAYOUT },
-  { id: "jumaa",   title: "جمعة مباركة", occasion: "تذكير الجمعة",      src: posterJumaa,   fields: SIMPLE_FIELDS, defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" }, layout: SIMPLE_LAYOUT },
-  { id: "jumaa-gold", title: "جمعة مباركة", occasion: "تصميم ذهبي أبيض", src: posterJumaaGold.url, fields: SIMPLE_FIELDS, defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" }, layout: SIMPLE_LAYOUT },
-  { id: "jumaa-salou", title: "صلوا عليه وسلموا تسليماً", occasion: "تذكير الجمعة", src: posterJumaa15.url, fields: [], defaults: {}, layout: {} },
-  { id: "jumaa-yawm", title: "يوم الجمعة", occasion: "قال النبي ﷺ", src: posterJumaa21.url, fields: [], defaults: {}, layout: {} },
-  { id: "jumaa-kum", title: "جمعتكم مباركة", occasion: "حديث فضل يوم الجمعة", src: posterJumaa22.url, fields: [], defaults: {}, layout: {} },
-  { id: "jumaa-kaaba", title: "جمعة مباركة", occasion: "الكعبة المشرفة", src: posterJumaa12.url, fields: [], defaults: {}, layout: {} },
-  { id: "jumaa-tayyiba", title: "جمعة طيبة", occasion: "دعاء يوم الجمعة", src: posterJumaa11.url, fields: [], defaults: {}, layout: {} },
-  { id: "jumaa-ilman", title: "جمعة مباركة", occasion: "اللهم إنا نسألك علماً نافعاً", src: posterJumaa23.url, fields: [], defaults: {}, layout: {} },
-  { id: "ramadan", title: "رمضان كريم",  occasion: "حلَّ الشهر الفضيل", src: posterRamadan, fields: SIMPLE_FIELDS, defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" }, layout: SIMPLE_LAYOUT },
-  { id: "ramadan-ahlan", title: "أهلاً بشهر رمضان", occasion: "مبارك عليكم الشهر", src: posterRamadanAhlan.url, fields: [], defaults: {}, layout: {} },
-  { id: "eid",     title: "عيد مبارك",   occasion: "بمناسبة العيد السعيد", src: posterEid,  fields: SIMPLE_FIELDS, defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" }, layout: SIMPLE_LAYOUT },
-  { id: "eid-mosque", title: "عيد مبارك", occasion: "تهنئة عيد بالمسجد", src: posterEidMosque.url, fields: SIMPLE_FIELDS, defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" }, layout: EID_MOSQUE_LAYOUT },
   {
-    id: "mawloud", title: "مبارك المولود", occasion: "تهنئة بمناسبة المولود", src: posterMawloud,
+    id: "masaa",
+    title: "مساء الخير",
+    occasion: "تحية المساء",
+    src: posterMasaa,
+    fields: SIMPLE_FIELDS,
+    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
+    layout: SIMPLE_LAYOUT,
+  },
+  {
+    id: "jumaa",
+    title: "جمعة مباركة",
+    occasion: "تذكير الجمعة",
+    src: posterJumaa,
+    fields: SIMPLE_FIELDS,
+    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
+    layout: SIMPLE_LAYOUT,
+  },
+  {
+    id: "jumaa-gold",
+    title: "جمعة مباركة",
+    occasion: "تصميم ذهبي أبيض",
+    src: posterJumaaGold.url,
+    fields: SIMPLE_FIELDS,
+    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
+    layout: SIMPLE_LAYOUT,
+  },
+  {
+    id: "jumaa-salou",
+    title: "صلوا عليه وسلموا تسليماً",
+    occasion: "تذكير الجمعة",
+    src: posterJumaa15.url,
+    fields: [],
+    defaults: {},
+    layout: {},
+  },
+  {
+    id: "jumaa-yawm",
+    title: "يوم الجمعة",
+    occasion: "قال النبي ﷺ",
+    src: posterJumaa21.url,
+    fields: [],
+    defaults: {},
+    layout: {},
+  },
+  {
+    id: "jumaa-kum",
+    title: "جمعتكم مباركة",
+    occasion: "حديث فضل يوم الجمعة",
+    src: posterJumaa22.url,
+    fields: [],
+    defaults: {},
+    layout: {},
+  },
+  {
+    id: "jumaa-kaaba",
+    title: "جمعة مباركة",
+    occasion: "الكعبة المشرفة",
+    src: posterJumaa12.url,
+    fields: [],
+    defaults: {},
+    layout: {},
+  },
+  {
+    id: "jumaa-tayyiba",
+    title: "جمعة طيبة",
+    occasion: "دعاء يوم الجمعة",
+    src: posterJumaa11.url,
+    fields: [],
+    defaults: {},
+    layout: {},
+  },
+  {
+    id: "jumaa-ilman",
+    title: "جمعة مباركة",
+    occasion: "اللهم إنا نسألك علماً نافعاً",
+    src: posterJumaa23.url,
+    fields: [],
+    defaults: {},
+    layout: {},
+  },
+  {
+    id: "ramadan",
+    title: "رمضان كريم",
+    occasion: "حلَّ الشهر الفضيل",
+    src: posterRamadan,
+    fields: SIMPLE_FIELDS,
+    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
+    layout: SIMPLE_LAYOUT,
+  },
+  {
+    id: "ramadan-ahlan",
+    title: "أهلاً بشهر رمضان",
+    occasion: "مبارك عليكم الشهر",
+    src: posterRamadanAhlan.url,
+    fields: [],
+    defaults: {},
+    layout: {},
+  },
+  {
+    id: "eid",
+    title: "عيد مبارك",
+    occasion: "بمناسبة العيد السعيد",
+    src: posterEid,
+    fields: SIMPLE_FIELDS,
+    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
+    layout: SIMPLE_LAYOUT,
+  },
+  {
+    id: "eid-mosque",
+    title: "عيد مبارك",
+    occasion: "تهنئة عيد بالمسجد",
+    src: posterEidMosque.url,
+    fields: SIMPLE_FIELDS,
+    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
+    layout: EID_MOSQUE_LAYOUT,
+  },
+  {
+    id: "mawloud",
+    title: "مبارك المولود",
+    occasion: "تهنئة بمناسبة المولود",
+    src: posterMawloud,
     fields: MAWLOUD_FIELDS,
     defaults: { name: "اسم المولود", sender: "مقدم التهنئة", phone: "+967 7XX XXX XXX", note: "" },
     layout: {
-      name:   { x: 28, y: 60.6, size: 3.8, color: "#f4d28a", dir: "rtl", weight: 800, maxWidth: 50 },
-      sender: { x: 28, y: 73.1, size: 3.4, color: "#f4d28a", dir: "rtl", weight: 800, maxWidth: 50 },
-      phone:  { x: 28, y: 80,   size: 2.8, color: "#f4d28a", dir: "ltr", weight: 700, mono: true, maxWidth: 50 },
-      note:   { x: 28, y: 86,   size: 2.6, color: "#f4d28a", dir: "rtl", weight: 700, maxWidth: 50 },
+      name: { x: 28, y: 60.6, size: 3.8, color: "#f4d28a", dir: "rtl", weight: 800, maxWidth: 50 },
+      sender: {
+        x: 28,
+        y: 73.1,
+        size: 3.4,
+        color: "#f4d28a",
+        dir: "rtl",
+        weight: 800,
+        maxWidth: 50,
+      },
+      phone: {
+        x: 28,
+        y: 80,
+        size: 2.8,
+        color: "#f4d28a",
+        dir: "ltr",
+        weight: 700,
+        mono: true,
+        maxWidth: 50,
+      },
+      note: { x: 28, y: 86, size: 2.6, color: "#f4d28a", dir: "rtl", weight: 700, maxWidth: 50 },
     },
   },
   {
-    id: "khalij", title: "وكيل معتمد", occasion: "بطاقة الوكيل المعتمد", src: posterKhalij.url,
+    id: "khalij",
+    title: "وكيل معتمد",
+    occasion: "بطاقة الوكيل المعتمد",
+    src: posterKhalij.url,
     fields: SIMPLE_FIELDS,
     defaults: { name: "اسم الوكيل", phone: "+967 7XX XXX XXX" },
     layout: {
-      name:  { x: 32, y: 59, size: 3, color: "#ffffff", dir: "rtl", weight: 900, maxWidth: 45 },
-      phone: { x: 31, y: 65, size: 3, color: "#ffffff", dir: "ltr", weight: 800, mono: true, maxWidth: 45 },
+      name: { x: 32, y: 59, size: 3, color: "#ffffff", dir: "rtl", weight: 900, maxWidth: 45 },
+      phone: {
+        x: 31,
+        y: 65,
+        size: 3,
+        color: "#ffffff",
+        dir: "ltr",
+        weight: 800,
+        mono: true,
+        maxWidth: 45,
+      },
     },
   },
   {
-    id: "khalij-services", title: "كل الخدمات الرقمية", occasion: "وكيل معتمد — الخليج تيليكوم", src: posterKhalijServices.url,
+    id: "khalij-services",
+    title: "كل الخدمات الرقمية",
+    occasion: "وكيل معتمد — الخليج تيليكوم",
+    src: posterKhalijServices.url,
     fields: SIMPLE_FIELDS,
     defaults: { name: "اسم الوكيل", phone: "+967 7XX XXX XXX" },
     layout: {
-      name:  { x: 50, y: 62,   size: 2.6, color: "#0d3b46", dir: "rtl", weight: 900, maxWidth: 70 },
-      phone: { x: 50, y: 66.5, size: 2.2, color: "#b98a3a", dir: "ltr", weight: 800, mono: true, maxWidth: 70 },
+      name: { x: 50, y: 62, size: 2.6, color: "#0d3b46", dir: "rtl", weight: 900, maxWidth: 70 },
+      phone: {
+        x: 50,
+        y: 66.5,
+        size: 2.2,
+        color: "#b98a3a",
+        dir: "ltr",
+        weight: 800,
+        mono: true,
+        maxWidth: 70,
+      },
     },
   },
   {
-    id: "khalij-agent", title: "كل الخدمات الرقمية بين يديك", occasion: "وكيل معتمد — الخليج تيليكوم", src: posterKhalijAgent.url,
+    id: "khalij-agent",
+    title: "كل الخدمات الرقمية بين يديك",
+    occasion: "وكيل معتمد — الخليج تيليكوم",
+    src: posterKhalijAgent.url,
     fields: SIMPLE_FIELDS,
     defaults: { name: "اسم الوكيل", phone: "+967 7XX XXX XXX" },
     layout: {
-      name:  { x: 46, y: 75.5, size: 2.4, color: "#000000", dir: "rtl", weight: 900, maxWidth: 55 },
-      phone: { x: 46, y: 82,   size: 2.4, color: "#000000", dir: "ltr", weight: 900, maxWidth: 55 },
+      name: { x: 46, y: 75.5, size: 2.4, color: "#000000", dir: "rtl", weight: 900, maxWidth: 55 },
+      phone: { x: 46, y: 82, size: 2.4, color: "#000000", dir: "ltr", weight: 900, maxWidth: 55 },
     },
   },
   {
-    id: "khalij-engagement", title: "تهانينا بمناسبة الخطوبة", occasion: "تهنئة خطوبة — الخليج تيليكوم", src: posterKhalijEngagement.url,
+    id: "khalij-engagement",
+    title: "تهانينا بمناسبة الخطوبة",
+    occasion: "تهنئة خطوبة — الخليج تيليكوم",
+    src: posterKhalijEngagement.url,
     fields: [
-      { key: "toName",   label: "تهنئة مقدمة إلى الأخ", placeholder: "اسم المهنّأ", type: "text", dir: "rtl", maxLength: 40, required: true },
-      { key: "fromName", label: "تهنئة مرسلة من الأخ",  placeholder: "اسم مقدم التهنئة", type: "text", dir: "rtl", maxLength: 40, required: true },
+      {
+        key: "toName",
+        label: "تهنئة مقدمة إلى الأخ",
+        placeholder: "اسم المهنّأ",
+        type: "text",
+        dir: "rtl",
+        maxLength: 40,
+        required: true,
+      },
+      {
+        key: "fromName",
+        label: "تهنئة مرسلة من الأخ",
+        placeholder: "اسم مقدم التهنئة",
+        type: "text",
+        dir: "rtl",
+        maxLength: 40,
+        required: true,
+      },
     ],
     defaults: { toName: "اسم المهنّأ", fromName: "اسم مقدم التهنئة" },
     layout: {
-      toName:   { x: 42, y: 65.5, size: 2.6, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 55 },
-      fromName: { x: 42, y: 78,   size: 2.6, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 55 },
+      toName: {
+        x: 42,
+        y: 65.5,
+        size: 2.6,
+        color: "#0d3b46",
+        dir: "rtl",
+        weight: 800,
+        maxWidth: 55,
+      },
+      fromName: {
+        x: 42,
+        y: 78,
+        size: 2.6,
+        color: "#0d3b46",
+        dir: "rtl",
+        weight: 800,
+        maxWidth: 55,
+      },
     },
   },
   {
-    id: "khalij-wedding", title: "تهانينا بمناسبة الزواج", occasion: "تهنئة زواج — الخليج تيليكوم", src: posterKhalijWedding.url,
+    id: "khalij-wedding",
+    title: "تهانينا بمناسبة الزواج",
+    occasion: "تهنئة زواج — الخليج تيليكوم",
+    src: posterKhalijWedding.url,
     fields: [
-      { key: "toName",   label: "تهنئة مقدمة إلى الأخ", placeholder: "اسم المهنّأ", type: "text", dir: "rtl", maxLength: 40, required: true },
-      { key: "fromName", label: "تهنئة مرسلة من الأخ",  placeholder: "اسم مقدم التهنئة", type: "text", dir: "rtl", maxLength: 40, required: true },
+      {
+        key: "toName",
+        label: "تهنئة مقدمة إلى الأخ",
+        placeholder: "اسم المهنّأ",
+        type: "text",
+        dir: "rtl",
+        maxLength: 40,
+        required: true,
+      },
+      {
+        key: "fromName",
+        label: "تهنئة مرسلة من الأخ",
+        placeholder: "اسم مقدم التهنئة",
+        type: "text",
+        dir: "rtl",
+        maxLength: 40,
+        required: true,
+      },
     ],
     defaults: { toName: "اسم المهنّأ", fromName: "اسم مقدم التهنئة" },
     layout: {
-      toName:   { x: 42, y: 65.5, size: 2.6, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 55 },
-      fromName: { x: 42, y: 78,   size: 2.6, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 55 },
+      toName: {
+        x: 42,
+        y: 65.5,
+        size: 2.6,
+        color: "#0d3b46",
+        dir: "rtl",
+        weight: 800,
+        maxWidth: 55,
+      },
+      fromName: {
+        x: 42,
+        y: 78,
+        size: 2.6,
+        color: "#0d3b46",
+        dir: "rtl",
+        weight: 800,
+        maxWidth: 55,
+      },
     },
   },
   {
-    id: "khalij-mawloud", title: "تهانينا بمناسبة المولود الجديد", occasion: "تهنئة مولود — الخليج تيليكوم", src: posterKhalijMawloud.url,
+    id: "khalij-mawloud",
+    title: "تهانينا بمناسبة المولود الجديد",
+    occasion: "تهنئة مولود — الخليج تيليكوم",
+    src: posterKhalijMawloud.url,
     fields: [
-      { key: "toName",   label: "تهنئة مقدمة إلى الأخ", placeholder: "اسم المهنّأ", type: "text", dir: "rtl", maxLength: 40, required: true },
-      { key: "fromName", label: "تهنئة مرسلة من الأخ",  placeholder: "اسم مقدم التهنئة", type: "text", dir: "rtl", maxLength: 40, required: true },
+      {
+        key: "toName",
+        label: "تهنئة مقدمة إلى الأخ",
+        placeholder: "اسم المهنّأ",
+        type: "text",
+        dir: "rtl",
+        maxLength: 40,
+        required: true,
+      },
+      {
+        key: "fromName",
+        label: "تهنئة مرسلة من الأخ",
+        placeholder: "اسم مقدم التهنئة",
+        type: "text",
+        dir: "rtl",
+        maxLength: 40,
+        required: true,
+      },
     ],
     defaults: { toName: "اسم المهنّأ", fromName: "اسم مقدم التهنئة" },
     layout: {
-      toName:   { x: 42, y: 62, size: 2.4, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 55 },
-      fromName: { x: 42, y: 75, size: 2.4, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 55 },
+      toName: { x: 42, y: 62, size: 2.4, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 55 },
+      fromName: {
+        x: 42,
+        y: 75,
+        size: 2.4,
+        color: "#0d3b46",
+        dir: "rtl",
+        weight: 800,
+        maxWidth: 55,
+      },
     },
   },
   {
-    id: "khalij-eid-adha", title: "تهنئة عيد الأضحى المبارك", occasion: "عيد الأضحى — الخليج تيليكوم", src: posterKhalijEidAdha.url,
+    id: "khalij-eid-adha",
+    title: "تهنئة عيد الأضحى المبارك",
+    occasion: "عيد الأضحى — الخليج تيليكوم",
+    src: posterKhalijEidAdha.url,
     fields: [
-      { key: "fromName", label: "تهنئة مقدمة من الأخ", placeholder: "اسم مقدم التهنئة", type: "text", dir: "rtl", maxLength: 40, required: true },
+      {
+        key: "fromName",
+        label: "تهنئة مقدمة من الأخ",
+        placeholder: "اسم مقدم التهنئة",
+        type: "text",
+        dir: "rtl",
+        maxLength: 40,
+        required: true,
+      },
     ],
     defaults: { fromName: "اسم مقدم التهنئة" },
     layout: {
-      fromName: { x: 42, y: 78, size: 2.6, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 45 },
+      fromName: {
+        x: 42,
+        y: 78,
+        size: 2.6,
+        color: "#0d3b46",
+        dir: "rtl",
+        weight: 800,
+        maxWidth: 45,
+      },
     },
   },
   {
-    id: "khalij-eid-fitr", title: "تهنئة عيد الفطر المبارك", occasion: "عيد الفطر — الخليج تيليكوم", src: posterKhalijEidFitr.url,
+    id: "khalij-eid-fitr",
+    title: "تهنئة عيد الفطر المبارك",
+    occasion: "عيد الفطر — الخليج تيليكوم",
+    src: posterKhalijEidFitr.url,
     fields: [
-      { key: "fromName", label: "تهنئة مقدمة من الأخ", placeholder: "اسم مقدم التهنئة", type: "text", dir: "rtl", maxLength: 40, required: true },
+      {
+        key: "fromName",
+        label: "تهنئة مقدمة من الأخ",
+        placeholder: "اسم مقدم التهنئة",
+        type: "text",
+        dir: "rtl",
+        maxLength: 40,
+        required: true,
+      },
     ],
     defaults: { fromName: "اسم مقدم التهنئة" },
     layout: {
-      fromName: { x: 42, y: 78, size: 2.6, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 45 },
+      fromName: {
+        x: 42,
+        y: 78,
+        size: 2.6,
+        color: "#0d3b46",
+        dir: "rtl",
+        weight: 800,
+        maxWidth: 45,
+      },
     },
   },
   {
-    id: "khalij-wedding-photo", title: "مبارك الزواج (مع صورة)", occasion: "أرفق صورتك وتُدمج داخل الإطار", src: posterKhalijWeddingPhoto.url,
+    id: "khalij-wedding-photo",
+    title: "مبارك الزواج (مع صورة)",
+    occasion: "أرفق صورتك وتُدمج داخل الإطار",
+    src: posterKhalijWeddingPhoto.url,
     fields: [],
     defaults: {},
     layout: {},
     photoSlot: { x: 24.8, y: 20.3, w: 50.3, h: 42.3, shape: "arch" },
   },
   {
-    id: "khalij-wedding-hex", title: "مبارك الزواج — إطار ماسي (مع صورة)", occasion: "أرفق صورتك وتُدمج داخل الإطار الذهبي", src: posterKhalijWeddingHex.url,
+    id: "khalij-wedding-hex",
+    title: "مبارك الزواج — إطار ماسي (مع صورة)",
+    occasion: "أرفق صورتك وتُدمج داخل الإطار الذهبي",
+    src: posterKhalijWeddingHex.url,
     fields: [],
     defaults: {},
     layout: {},
@@ -316,7 +696,6 @@ function DesignsPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const userId = useSession();
   const [meta, setMeta] = useState<Record<string, TemplateMeta>>({});
-  const [metaLoaded, setMetaLoaded] = useState(false);
 
   const { data: adminData } = useQuery({
     queryKey: ["admin-status", userId],
@@ -335,15 +714,21 @@ function DesignsPage() {
         .select("template_id, hidden, sort_order");
       if (cancelled) return;
       const map: Record<string, TemplateMeta> = {};
-      for (const row of (data ?? []) as Array<{ template_id: string; hidden: boolean | null; sort_order: number | null }>) {
+      for (const row of (data ?? []) as Array<{
+        template_id: string;
+        hidden: boolean | null;
+        sort_order: number | null;
+      }>) {
         map[row.template_id] = {
           hidden: Boolean(row.hidden),
           sort_order: row.sort_order ?? 1000,
         };
       }
       setMeta(map);
-      setMetaLoaded(true);
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const orderedTemplates = useMemo(() => {
@@ -353,7 +738,7 @@ function DesignsPage() {
       order: meta[tpl.id]?.sort_order ?? 1000 + i,
       fallback: i,
     }));
-    list.sort((a, b) => (a.order - b.order) || (a.fallback - b.fallback));
+    list.sort((a, b) => a.order - b.order || a.fallback - b.fallback);
     return list;
   }, [meta]);
 
@@ -363,6 +748,7 @@ function DesignsPage() {
   );
 
   const [activeCategory, setActiveCategory] = useState<string>(ALL_CATEGORY);
+  const [query, setQuery] = useState("");
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -370,12 +756,24 @@ function DesignsPage() {
       const c = categoryOf(item.tpl.id);
       counts.set(c, (counts.get(c) ?? 0) + 1);
     }
-    return [{ name: ALL_CATEGORY, count: visibleTemplates.length }, ...Array.from(counts, ([name, count]) => ({ name, count }))];
+    return [
+      { name: ALL_CATEGORY, count: visibleTemplates.length },
+      ...Array.from(counts, ([name, count]) => ({ name, count })),
+    ];
   }, [visibleTemplates]);
 
   const shownTemplates = useMemo(
-    () => (activeCategory === ALL_CATEGORY ? visibleTemplates : visibleTemplates.filter((t) => categoryOf(t.tpl.id) === activeCategory)),
-    [visibleTemplates, activeCategory],
+    () =>
+      visibleTemplates.filter(
+        (t) =>
+          (activeCategory === ALL_CATEGORY || categoryOf(t.tpl.id) === activeCategory) &&
+          (adminMode ||
+            !query.trim() ||
+            `${t.tpl.title} ${t.tpl.occasion} ${categoryOf(t.tpl.id)}`
+              .toLocaleLowerCase()
+              .includes(query.trim().toLocaleLowerCase())),
+      ),
+    [visibleTemplates, activeCategory, query, adminMode],
   );
 
   const activeTpl = TEMPLATES.find((t) => t.id === openId) ?? null;
@@ -393,17 +791,23 @@ function DesignsPage() {
     if (updErr) return;
     if (!updated || updated.length === 0) {
       // No row yet — insert with empty layout placeholder
-      await supabase
-        .from("template_layouts")
-        .insert({ template_id: templateId, layout: {} as never, hidden: next.hidden, sort_order: next.sort_order });
+      await supabase.from("template_layouts").insert({
+        template_id: templateId,
+        layout: {} as never,
+        hidden: next.hidden,
+        sort_order: next.sort_order,
+      });
     }
   };
-
 
   const toggleHidden = async (templateId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     const currentlyHidden = meta[templateId]?.hidden ?? false;
-    if (!currentlyHidden && !window.confirm("هل تريد حذف هذا القالب من الموقع؟ سيختفي عن جميع الزوار.")) return;
+    if (
+      !currentlyHidden &&
+      !window.confirm("هل تريد حذف هذا القالب من الموقع؟ سيختفي عن جميع الزوار.")
+    )
+      return;
     await persistMeta(templateId, { hidden: !currentlyHidden });
   };
 
@@ -440,68 +844,51 @@ function DesignsPage() {
           وضع المسؤول مفعّل — يمكنك حذف القوالب وإعادة ترتيبها.
         </div>
       )}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <Link to="/" className="flex min-w-0 items-center gap-3">
-            <img src={logoKhalij} alt="الخليج تيليكوم" className="h-10 w-10 shrink-0 rounded-full ring-2 ring-primary/40" />
-            <span className="truncate text-sm font-extrabold text-primary sm:text-base">الخليج تيليكوم</span>
-          </Link>
-          <nav className="hidden items-center gap-1 md:flex">
-            {[
-              { href: "/", label: "الرئيسية" },
-              { href: "/my-photos", label: "صوري" },
-              { href: "/privacy", label: "سياسة الخصوصية" },
-              { href: "/contact", label: "اتصل بنا" },
-            ].map((l) => (
-              <a key={l.label} href={l.href} className="rounded-md px-3 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:bg-secondary hover:text-primary">
-                {l.label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            {userId && (
-              <button
-                type="button"
-                onClick={signOut}
-                title="تسجيل الخروج"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-secondary px-3 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                خروج
-              </button>
-            )}
-            <ThemeToggle />
-
-          </div>
-        </div>
-      </header>
-
-      {!userId && (
-        <Link
-          to="/auth"
-          className="fixed bottom-4 left-4 z-30 inline-flex items-center gap-2 rounded-full border-2 border-primary bg-background px-4 py-2.5 text-xs font-black text-primary shadow-lg transition-all hover:bg-primary hover:text-primary-foreground"
-        >
-          <Settings2 className="h-4 w-4" />
-          دخول المسؤول
-        </Link>
-      )}
+      <SiteHeader
+        cta={
+          userId ? (
+            <button
+              type="button"
+              onClick={signOut}
+              className="premium-btn premium-btn-outline"
+              aria-label="تسجيل الخروج"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">خروج</span>
+            </button>
+          ) : (
+            <Link to="/auth" className="premium-btn premium-btn-outline" aria-label="دخول المسؤول">
+              <Settings2 className="h-4 w-4" />
+              <span className="hidden sm:inline">دخول المسؤول</span>
+            </Link>
+          )
+        }
+      />
 
       <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <div
-            className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full text-primary"
-            style={{
-              background: "color-mix(in oklab, var(--primary) 14%, transparent)",
-              boxShadow: "0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent), 0 12px 40px -10px color-mix(in oklab, var(--primary) 45%, transparent)",
-            }}
-          >
-            <Sparkles className="h-7 w-7" strokeWidth={2.2} />
-          </div>
-          <h1 className="text-balance text-4xl font-black leading-tight text-primary sm:text-5xl lg:text-6xl">الخليج تيليكوم</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            اضغط على أي تصميم لتعبئة بياناته الخاصة وتحميل البطاقة فوراً.
+        <div className="premium-page-banner">
+          <span className="premium-eyebrow">
+            <Sparkles className="h-4 w-4" /> استوديو الخليج تيليكوم
+          </span>
+          <h1 className="mt-4 text-4xl font-black leading-tight sm:text-5xl">
+            مناسباتك تستحق <span className="premium-gold">تصميماً خاصاً.</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-sm leading-loose text-white/75 sm:text-base">
+            اختر قالبك المفضل، أضف بياناته وحمّل بطاقتك فوراً.
           </p>
         </div>
+        {!adminMode && (
+          <label className="premium-search mt-7">
+            <Search className="h-5 w-5 shrink-0 text-primary" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="ابحث عن مناسبة أو تصميم..."
+              aria-label="البحث في التصاميم"
+              type="search"
+            />
+          </label>
+        )}
 
         <div className="mt-10 flex flex-wrap justify-center gap-2">
           {categories.map((c) => (
@@ -509,6 +896,7 @@ function DesignsPage() {
               key={c.name}
               type="button"
               onClick={() => setActiveCategory(c.name)}
+              aria-pressed={activeCategory === c.name}
               className={`rounded-full border-2 px-4 py-2 text-xs font-extrabold transition-all ${
                 activeCategory === c.name
                   ? "border-primary bg-primary text-primary-foreground shadow-md"
@@ -521,18 +909,38 @@ function DesignsPage() {
           ))}
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {(metaLoaded ? shownTemplates : orderedTemplates).map((item, idx) => {
+        <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">
+          {shownTemplates.length} تصميم
+        </p>
+        {shownTemplates.length === 0 && (
+          <div className="premium-empty mt-6">
+            لا توجد تصاميم مطابقة.{" "}
+            <button
+              className="font-bold text-primary underline"
+              onClick={() => {
+                setQuery("");
+                setActiveCategory(ALL_CATEGORY);
+              }}
+            >
+              عرض الكل
+            </button>
+          </div>
+        )}
+        <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {shownTemplates.map((item, idx) => {
             const tpl = item.tpl;
             const isHidden = item.hidden;
             return (
               <article
                 key={tpl.id}
                 onClick={() => setOpenId(tpl.id)}
-                className={`group relative cursor-pointer overflow-hidden rounded-2xl border-2 border-border bg-card shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[var(--shadow-elevated)] ${isHidden ? "opacity-50" : ""}`}
+                className={`premium-design-card group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[var(--shadow-elevated)] ${isHidden ? "opacity-50" : ""}`}
               >
                 {adminMode && (
-                  <div className="absolute right-2 top-2 z-10 flex flex-col gap-1.5" onClick={(e) => e.stopPropagation()}>
+                  <div
+                    className="absolute right-2 top-2 z-10 flex flex-col gap-1.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <button
                       type="button"
                       onClick={(e) => move(tpl.id, -1, e)}
@@ -561,21 +969,36 @@ function DesignsPage() {
                     </button>
                   </div>
                 )}
-                <div className="relative w-full overflow-hidden">
-                  <img src={tpl.src} alt={tpl.title} className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
+                <div className="premium-design-image relative w-full overflow-hidden">
+                  <img
+                    src={tpl.src}
+                    alt={tpl.title}
+                    className="block h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                    loading="lazy"
+                  />
                 </div>
                 <div className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-extrabold text-foreground">
                       {tpl.title}
-                      {adminMode && isHidden && <span className="mr-2 text-[10px] font-bold text-destructive">(مخفي)</span>}
+                      {adminMode && isHidden && (
+                        <span className="mr-2 text-[10px] font-bold text-destructive">(مخفي)</span>
+                      )}
                     </h3>
                     <p className="truncate text-xs text-muted-foreground">{tpl.occasion}</p>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-md transition-transform group-hover:scale-[1.03]">
+                  <button
+                    type="button"
+                    aria-label={`تخصيص ${tpl.title}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setOpenId(tpl.id);
+                    }}
+                    className="premium-btn premium-btn-primary shrink-0"
+                  >
                     <Download className="h-3.5 w-3.5" />
                     تخصيص
-                  </span>
+                  </button>
                 </div>
               </article>
             );
@@ -583,13 +1006,23 @@ function DesignsPage() {
         </div>
       </main>
 
-      {activeTpl && <TemplateModal tpl={activeTpl} adminMode={adminMode} onClose={() => setOpenId(null)} />}
+      <SiteFooter />
+      {activeTpl && (
+        <TemplateModal tpl={activeTpl} adminMode={adminMode} onClose={() => setOpenId(null)} />
+      )}
     </div>
   );
 }
 
-
-function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: boolean; onClose: () => void }) {
+function TemplateModal({
+  tpl,
+  adminMode,
+  onClose,
+}: {
+  tpl: Template;
+  adminMode: boolean;
+  onClose: () => void;
+}) {
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(tpl.fields.map((f) => [f.key, ""])),
   );
@@ -633,7 +1066,9 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
       const cloud = data.layout as Record<string, FieldLayout>;
       setLayout((prev) => ({ ...prev, ...cloud }));
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [tpl.id]);
 
   const saveLayout = async () => {
@@ -680,7 +1115,10 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
   const download = async () => {
     const img = imgRef.current;
     if (!img) return;
-    if (!img.complete) await new Promise<void>((res) => { img.onload = () => res(); });
+    if (!img.complete)
+      await new Promise<void>((res) => {
+        img.onload = () => res();
+      });
     const w = img.naturalWidth || 1024;
     const h = img.naturalHeight || 1365;
     const canvas = document.createElement("canvas");
@@ -708,11 +1146,11 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
         ctx.lineTo(sx, sy + sh * 0.875);
         ctx.lineTo(sx, sy + sh * 0.2);
       } else {
-        const archH = sw * 0.30;
+        const archH = sw * 0.3;
         ctx.moveTo(sx, sy + sh);
         ctx.lineTo(sx, sy + archH);
-        ctx.quadraticCurveTo(sx + sw * 0.10, sy + archH * 0.18, sx + sw / 2, sy);
-        ctx.quadraticCurveTo(sx + sw * 0.90, sy + archH * 0.18, sx + sw, sy + archH);
+        ctx.quadraticCurveTo(sx + sw * 0.1, sy + archH * 0.18, sx + sw / 2, sy);
+        ctx.quadraticCurveTo(sx + sw * 0.9, sy + archH * 0.18, sx + sw, sy + archH);
         ctx.lineTo(sx + sw, sy + sh);
       }
       ctx.closePath();
@@ -738,7 +1176,9 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
       if (!text) continue;
       ctx.direction = L.dir;
       ctx.fillStyle = L.color;
-      const family = L.mono ? "ui-monospace, Menlo, monospace" : "Tajawal, Cairo, system-ui, sans-serif";
+      const family = L.mono
+        ? "ui-monospace, Menlo, monospace"
+        : "Tajawal, Cairo, system-ui, sans-serif";
       ctx.font = `${L.weight ?? 800} ${Math.round((L.size / 100) * h)}px ${family}`;
       const maxW = ((L.maxWidth ?? 50) / 100) * w;
       ctx.fillText(text, (L.x / 100) * w, (L.y / 100) * h, maxW);
@@ -760,7 +1200,10 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/70 backdrop-blur-sm p-3 sm:items-center sm:p-6" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/70 backdrop-blur-sm p-3 sm:items-center sm:p-6"
+      onClick={onClose}
+    >
       <div
         className="relative grid w-full max-w-5xl grid-cols-1 rounded-3xl border border-border bg-card shadow-2xl lg:max-h-[92vh] lg:grid-cols-2 lg:overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -776,10 +1219,18 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
 
         {/* Preview */}
         <div className="relative bg-background/40 p-5 sm:p-6 lg:overflow-y-auto">
-
           <p className="mb-3 text-right text-xs font-bold text-muted-foreground">معاينة مباشرة</p>
-          <div className="relative overflow-hidden rounded-2xl" style={{ containerType: "inline-size" }}>
-            <img ref={imgRef} src={tpl.src} alt={tpl.title} crossOrigin="anonymous" className="block h-auto w-full" />
+          <div
+            className="relative overflow-hidden rounded-2xl"
+            style={{ containerType: "inline-size" }}
+          >
+            <img
+              ref={imgRef}
+              src={tpl.src}
+              alt={tpl.title}
+              crossOrigin="anonymous"
+              className="block h-auto w-full"
+            />
             {tpl.photoSlot && photoUrl && (
               <img
                 src={photoUrl}
@@ -791,7 +1242,10 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
                   width: `${tpl.photoSlot.w}%`,
                   height: `${tpl.photoSlot.h}%`,
                   ...(tpl.photoSlot.shape === "hex"
-                    ? { clipPath: "polygon(50% 0%, 100% 20%, 100% 87.5%, 50% 100%, 0% 87.5%, 0% 20%)" }
+                    ? {
+                        clipPath:
+                          "polygon(50% 0%, 100% 20%, 100% 87.5%, 50% 100%, 0% 87.5%, 0% 20%)",
+                      }
                     : { borderRadius: "50% 50% 2% 2% / 30% 30% 1% 1%" }),
                 }}
               />
@@ -803,7 +1257,8 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
               if (!text) return null;
               // size is % of image height; cqw is % of container width.
               // assume natural aspect ratio of image; approximate using img if available.
-              const ar = (imgRef.current?.naturalHeight ?? 1365) / (imgRef.current?.naturalWidth ?? 1024);
+              const ar =
+                (imgRef.current?.naturalHeight ?? 1365) / (imgRef.current?.naturalWidth ?? 1024);
               const cqw = L.size * ar;
               const maxW = L.maxWidth ?? 50;
               return (
@@ -823,7 +1278,9 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
                       fontSize: `${cqw}cqw`,
                       color: L.color,
                       fontWeight: L.weight ?? 800,
-                      fontFamily: L.mono ? "ui-monospace, Menlo, monospace" : "Tajawal, Cairo, system-ui, sans-serif",
+                      fontFamily: L.mono
+                        ? "ui-monospace, Menlo, monospace"
+                        : "Tajawal, Cairo, system-ui, sans-serif",
                       textShadow: "0 2px 6px rgba(0,0,0,0.5)",
                     }}
                     dir={L.dir}
@@ -840,7 +1297,9 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
         <div className="flex flex-col p-5 sm:p-7 lg:max-h-[92vh] lg:overflow-y-auto">
           <div className="mb-5 text-right">
             <h2 className="text-xl font-black text-primary">{tpl.title}</h2>
-            <p className="mt-1 text-xs text-muted-foreground">{tpl.occasion} — أدخل البيانات الخاصة بهذا التصميم</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {tpl.occasion} — أدخل البيانات الخاصة بهذا التصميم
+            </p>
           </div>
 
           {tpl.photoSlot && (
@@ -860,7 +1319,10 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
               {photoUrl && (
                 <button
                   type="button"
-                  onClick={() => { setPhotoUrl(null); photoImgRef.current = null; }}
+                  onClick={() => {
+                    setPhotoUrl(null);
+                    photoImgRef.current = null;
+                  }}
                   className="mt-2 rounded-lg border border-border px-3 py-1.5 text-[11px] font-bold text-muted-foreground hover:text-destructive"
                 >
                   إزالة الصورة
@@ -913,7 +1375,9 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
                   <Settings2 className="h-4 w-4" />
                   أدوات المسؤول — ضبط مكان النص وحجمه
                 </span>
-                <span className="text-xs text-muted-foreground">{showAdvanced ? "إخفاء" : "إظهار"}</span>
+                <span className="text-xs text-muted-foreground">
+                  {showAdvanced ? "إخفاء" : "إظهار"}
+                </span>
               </button>
 
               {showAdvanced && (
@@ -923,14 +1387,34 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
                     if (!L) return null;
                     return (
                       <div key={f.key} className="rounded-lg bg-background/60 p-3">
-                        <div className="mb-2 text-right text-xs font-bold text-foreground">{f.label}</div>
+                        <div className="mb-2 text-right text-xs font-bold text-foreground">
+                          {f.label}
+                        </div>
                         <div className="grid grid-cols-3 gap-2">
-                          <NumberControl label="أفقي %" value={L.x} min={0} max={100} step={0.5}
-                            onChange={(x) => updateLayout(f.key, { x })} />
-                          <NumberControl label="رأسي %" value={L.y} min={0} max={100} step={0.5}
-                            onChange={(y) => updateLayout(f.key, { y })} />
-                          <NumberControl label="الحجم" value={L.size} min={1} max={15} step={0.1}
-                            onChange={(size) => updateLayout(f.key, { size })} />
+                          <NumberControl
+                            label="أفقي %"
+                            value={L.x}
+                            min={0}
+                            max={100}
+                            step={0.5}
+                            onChange={(x) => updateLayout(f.key, { x })}
+                          />
+                          <NumberControl
+                            label="رأسي %"
+                            value={L.y}
+                            min={0}
+                            max={100}
+                            step={0.5}
+                            onChange={(y) => updateLayout(f.key, { y })}
+                          />
+                          <NumberControl
+                            label="الحجم"
+                            value={L.size}
+                            min={1}
+                            max={15}
+                            step={0.1}
+                            onChange={(size) => updateLayout(f.key, { size })}
+                          />
                         </div>
                         <div className="mt-2 text-left text-[10px] text-muted-foreground" dir="ltr">
                           x:{L.x} y:{L.y} size:{L.size}
@@ -963,7 +1447,6 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
             </div>
           )}
 
-
           <button
             type="button"
             onClick={() => void download()}
@@ -979,11 +1462,25 @@ function TemplateModal({ tpl, adminMode, onClose }: { tpl: Template; adminMode: 
 }
 
 function NumberControl({
-  label, value, min, max, step, onChange,
-}: { label: string; value: number; min: number; max: number; step: number; onChange: (n: number) => void }) {
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (n: number) => void;
+}) {
   return (
     <label className="block">
-      <span className="mb-1 block text-right text-[10px] font-bold text-muted-foreground">{label}</span>
+      <span className="mb-1 block text-right text-[10px] font-bold text-muted-foreground">
+        {label}
+      </span>
       <input
         type="number"
         value={value}
