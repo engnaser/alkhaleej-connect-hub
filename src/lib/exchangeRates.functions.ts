@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type ParsedRate = {
   city: string;
@@ -44,7 +45,9 @@ function parseRatesFromHtml(html: string): ParsedRate[] {
   return rates;
 }
 
-export const syncExchangeRates = createServerFn({ method: "POST" }).handler(async () => {
+export const syncExchangeRates = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  if (roleError || !isAdmin) throw new Error("تزامن الأسعار من المصدر متاح للمسؤول فقط.");
   const res = await fetch("https://ye-rial.com/", {
     headers: {
       "User-Agent":

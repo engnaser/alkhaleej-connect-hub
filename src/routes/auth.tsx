@@ -2,14 +2,12 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { LogIn, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { safeReturnPath } from "@/lib/safe-return-path";
 import logoKhalij from "@/assets/logo-khalij.png";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string } => ({
-    next:
-      typeof s.next === "string" && s.next.startsWith("/") && !s.next.startsWith("//")
-        ? s.next
-        : "",
+    next: safeReturnPath(s.next),
   }),
   head: () => ({
     meta: [
@@ -24,8 +22,9 @@ function AuthPage() {
   const navigate = useNavigate();
   const { next } = Route.useSearch();
   const goNext = () => {
-    if (next) {
-      window.location.href = next;
+    const target = safeReturnPath(next);
+    if (target) {
+      window.location.assign(target);
     } else {
       navigate({ to: "/admin/packages" });
     }

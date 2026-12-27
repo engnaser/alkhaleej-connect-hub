@@ -11,6 +11,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -102,6 +103,7 @@ function ExchangeRatesPage() {
   const [syncing, setSyncing] = useState(false);
   const [activeCity, setActiveCity] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const { isAdmin } = useIsAdmin();
   const sync = useServerFn(syncExchangeRates);
 
   const load = useCallback(async () => {
@@ -136,6 +138,10 @@ function ExchangeRatesPage() {
     setSyncing(true);
     setMessage(null);
     try {
+      if (!isAdmin) {
+        await load();
+        return;
+      }
       const res = await sync();
       setMessage({ type: "success", text: `تم تحديث ${res.count} سعر بنجاح من المصدر.` });
       await load();
@@ -231,7 +237,7 @@ function ExchangeRatesPage() {
                   className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-extrabold text-primary-foreground shadow-md transition-transform hover:scale-[1.03] disabled:opacity-60"
                 >
                   <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
-                  {syncing ? "جاري التزامن..." : "تزامن الأسعار الآن"}
+                  {syncing ? "جاري التحديث..." : isAdmin ? "تزامن الأسعار الآن" : "تحديث العرض"}
                 </button>
                 <a
                   href="https://ye-rial.com/"
@@ -282,7 +288,7 @@ function ExchangeRatesPage() {
           ) : rates.length === 0 ? (
             <div className="rounded-2xl border border-border bg-card p-8 text-center">
               <p className="text-muted-foreground">
-                لا توجد بيانات حتى الآن. اضغط زر <strong>"تزامن الأسعار الآن"</strong> للحصول
+                لا توجد بيانات منشورة حتى الآن. يمكن للمسؤول مزامنة الأسعار من المصدر للحصول
                 على أحدث الأسعار.
               </p>
             </div>
