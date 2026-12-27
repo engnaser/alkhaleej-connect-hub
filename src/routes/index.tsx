@@ -16,12 +16,9 @@ import {
 } from "lucide-react";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 
-import posterSabah from "@/assets/poster-sabah.jpg?format=webp&quality=72&as=src";
-import posterMasaa from "@/assets/poster-masaa.jpg?format=webp&quality=72&as=src";
-import posterJumaa from "@/assets/poster-jumaa.jpg?format=webp&quality=72&as=src";
-import posterRamadan from "@/assets/poster-ramadan.jpg?format=webp&quality=72&as=src";
-import posterEid from "@/assets/poster-eid.jpg?format=webp&quality=72&as=src";
-import posterMawloud from "@/assets/poster-mawloud.png?format=webp&quality=78&as=src";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import logo from "@/assets/logo-khalij.png";
 
 const SITE = "https://alkhaleej-connect-hub.lovable.app";
 
@@ -43,30 +40,15 @@ export const Route = createFileRoute("/")({
         content: "قوالب جاهزة لكل مناسبة. أدخل بياناتك واحصل على تصميمك الخاص بضغطة زر.",
       },
       { property: "og:url", content: `${SITE}/` },
-      { property: "og:image", content: `${SITE}${posterEid}` },
-      { name: "twitter:image", content: `${SITE}${posterEid}` },
+      { property: "og:image", content: `${SITE}/favicon.png` },
+      { name: "twitter:image", content: `${SITE}/favicon.png` },
     ],
-    links: [
-      { rel: "canonical", href: `${SITE}/` },
-      { rel: "preload", as: "image", href: posterEid, fetchPriority: "high" } as unknown as {
-        rel: string;
-        href: string;
-      },
-    ],
+    links: [{ rel: "canonical", href: `${SITE}/` }],
   }),
   component: HomePage,
 });
 
 const WHATSAPP = "967775608601";
-
-const PREVIEW_POSTERS = [
-  { src: posterSabah, title: "صباح الخير" },
-  { src: posterMasaa, title: "مساء الخير" },
-  { src: posterJumaa, title: "جمعة مباركة" },
-  { src: posterRamadan, title: "رمضان كريم" },
-  { src: posterEid, title: "عيد مبارك" },
-  { src: posterMawloud, title: "مبارك المولود" },
-];
 
 const STEPS = [
   {
@@ -118,6 +100,38 @@ const QUICK_SERVICES = [
 
 function HomePage() {
   const { isAdmin } = useIsAdmin();
+  const { data: previewPosters = [] } = useQuery({
+    queryKey: ["public-home-designs"],
+    queryFn: async () => {
+      const [catalog, visibility] = await Promise.all([
+        supabase.from("design_catalog").select("template_id,definition").order("default_sort"),
+        supabase
+          .from("template_layouts")
+          .select("template_id")
+          .eq("hidden", false)
+          .eq("is_public", true),
+      ]);
+      if (catalog.error || visibility.error) throw new Error("تعذّر تحميل نماذج التصاميم");
+      const visible = new Set(visibility.data?.map((x) => x.template_id));
+      const preferred = ["sabah", "masaa", "jumaa", "ramadan", "eid", "mawloud"];
+      return (catalog.data ?? [])
+        .filter((x) => visible.has(x.template_id))
+        .sort((a, b) => {
+          const rank = (id: string) => (preferred.indexOf(id) < 0 ? 100 : preferred.indexOf(id));
+          return rank(a.template_id) - rank(b.template_id);
+        })
+        .slice(0, 6)
+        .map((x) => ({
+          id: x.template_id,
+          src: `/api/design-image/${encodeURIComponent(x.template_id)}`,
+          title: (x.definition as { title: string }).title,
+        }));
+    },
+    staleTime: 0,
+    gcTime: 0,
+  });
+  const heroMain = previewPosters.find((p) => p.id === "eid") ?? previewPosters[0];
+  const heroBack = previewPosters.find((p) => p.id === "jumaa") ?? previewPosters[1];
   return (
     <div dir="rtl" className="min-h-screen bg-background text-foreground premium-home">
       <SiteHeader
@@ -171,12 +185,16 @@ function HomePage() {
             <div className="premium-art" aria-label="نماذج من بطاقات التهاني">
               <div className="premium-art-orbit" aria-hidden="true" />
               <div className="premium-art-small premium-art-back">
-                <img src={posterJumaa} alt="جمعة مباركة" decoding="async" />
+                <img
+                  src={heroBack?.src ?? logo}
+                  alt={heroBack?.title ?? "الخليج تيليكوم"}
+                  decoding="async"
+                />
               </div>
               <div className="premium-art-main">
                 <img
-                  src={posterEid}
-                  alt="تصميم عيد مبارك من الخليج تيليكوم"
+                  src={heroMain?.src ?? logo}
+                  alt={heroMain?.title ?? "الخليج تيليكوم"}
                   fetchPriority="high"
                   decoding="async"
                 />
@@ -232,8 +250,8 @@ function HomePage() {
               </Link>
             </div>
             <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
-              {PREVIEW_POSTERS.map((p) => (
-                <Link to="/designs" key={p.title} className="premium-poster group">
+              {previewPosters.map((p) => (
+                <Link to="/designs" key={p.id} className="premium-poster group">
                   <div className="premium-poster-image">
                     <img src={p.src} alt={p.title} loading="lazy" decoding="async" />
                   </div>

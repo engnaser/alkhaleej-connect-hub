@@ -364,10 +364,17 @@ export type Database = {
         }
         Relationships: []
       }
+      design_catalog: {
+        Row: { template_id: string; asset_path: string; default_sort: number; definition: Json }
+        Insert: { template_id: string; asset_path: string; default_sort?: number; definition: Json }
+        Update: { template_id?: string; asset_path?: string; default_sort?: number; definition?: Json }
+        Relationships: [{ foreignKeyName: "design_catalog_template_id_fkey"; columns: ["template_id"]; isOneToOne: true; referencedRelation: "template_layouts"; referencedColumns: ["template_id"] }]
+      }
       template_layouts: {
         Row: {
           created_at: string
           hidden: boolean
+          is_public: boolean
           layout: Json
           sort_order: number
           template_id: string
@@ -376,6 +383,7 @@ export type Database = {
         Insert: {
           created_at?: string
           hidden?: boolean
+          is_public?: boolean
           layout: Json
           sort_order?: number
           template_id: string
@@ -384,6 +392,7 @@ export type Database = {
         Update: {
           created_at?: string
           hidden?: boolean
+          is_public?: boolean
           layout?: Json
           sort_order?: number
           template_id?: string

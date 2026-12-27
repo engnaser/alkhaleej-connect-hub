@@ -1,16 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Download, RefreshCw, Baby, User, Gift, Settings as SettingsIcon } from "lucide-react";
-import posterMawloud from "@/assets/poster-mawloud.png?format=webp&quality=78&as=src";
+const posterMawloud = "/api/design-image/mawloud";
 
 export const Route = createFileRoute("/mawloud/")({
   head: () => ({
     meta: [
       { title: "بطاقة تهنئة بالمولود | الخليج تيليكوم" },
-      { name: "description", content: "صمّم بطاقة تهنئة بالمولود بنفس هوية الخليج تيليكوم وحمّلها كصورة PNG فوراً." },
+      {
+        name: "description",
+        content: "صمّم بطاقة تهنئة بالمولود بنفس هوية الخليج تيليكوم وحمّلها كصورة PNG فوراً.",
+      },
       { property: "og:url", content: "https://alkhaleej-connect-hub.lovable.app/mawloud" },
     ],
-      links: [{ rel: "canonical", href: "https://alkhaleej-connect-hub.lovable.app/mawloud" }],
+    links: [{ rel: "canonical", href: "https://alkhaleej-connect-hub.lovable.app/mawloud" }],
   }),
   component: MawloudPage,
 });
@@ -88,6 +91,7 @@ function MawloudPage() {
   const [sender, setSender] = useState("");
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [imgReady, setImgReady] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -95,6 +99,7 @@ function MawloudPage() {
     setSettings(loadSettings());
     const img = new Image();
     img.crossOrigin = "anonymous";
+    img.onerror = () => setUnavailable(true);
     img.src = posterMawloud;
     img.onload = () => {
       imgRef.current = img;
@@ -114,7 +119,7 @@ function MawloudPage() {
   };
 
   const download = () => {
-    if (!canvasRef.current) return;
+    if (!imgReady || !canvasRef.current) return;
     const a = document.createElement("a");
     a.href = canvasRef.current.toDataURL("image/png");
     a.download = `khalij-mawloud-${(recipient || "card").slice(0, 20)}.png`;
@@ -186,6 +191,7 @@ function MawloudPage() {
                 <button
                   type="button"
                   onClick={refresh}
+                  disabled={!imgReady}
                   className="inline-flex items-center gap-2 rounded-xl border-2 border-primary bg-secondary px-4 py-3 text-sm font-bold text-primary hover:bg-primary/10"
                 >
                   <RefreshCw className="h-4 w-4" />
@@ -194,6 +200,7 @@ function MawloudPage() {
                 <button
                   type="button"
                   onClick={download}
+                  disabled={!imgReady}
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-md transition-transform hover:scale-[1.03] hover:bg-primary-glow"
                 >
                   <Download className="h-4 w-4" />
@@ -210,6 +217,11 @@ function MawloudPage() {
           {/* Preview */}
           <section className="rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] sm:p-6">
             <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
+              {unavailable && (
+                <p role="alert" className="p-6 text-center text-muted-foreground">
+                  هذا القالب غير متاح حاليًا.
+                </p>
+              )}
               <canvas ref={canvasRef} className="block h-auto w-full" />
             </div>
             <p className="mt-3 text-center text-xs text-muted-foreground">

@@ -18,33 +18,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyAdminStatus } from "@/lib/admin.functions";
 import { saveMyPhoto } from "@/lib/my-photos";
-import posterSabah from "@/assets/poster-sabah.jpg?format=webp&quality=72&as=src";
-import posterMasaa from "@/assets/poster-masaa.jpg?format=webp&quality=72&as=src";
-import posterJumaa from "@/assets/poster-jumaa.jpg?format=webp&quality=72&as=src";
-import posterRamadan from "@/assets/poster-ramadan.jpg?format=webp&quality=72&as=src";
-import posterEid from "@/assets/poster-eid.jpg?format=webp&quality=72&as=src";
-import posterMawloud from "@/assets/poster-mawloud.png?format=webp&quality=78&as=src";
-import posterKhalij from "@/assets/poster-khalij.png.asset.json";
-import posterJumaaGold from "@/assets/poster-jumaa-gold.png.asset.json";
-import posterJumaa11 from "@/assets/poster-jumaa-11.webp.asset.json";
-import posterJumaa12 from "@/assets/poster-jumaa-12.webp.asset.json";
-import posterJumaa15 from "@/assets/poster-jumaa-15.webp.asset.json";
-import posterJumaa21 from "@/assets/poster-jumaa-21.webp.asset.json";
-import posterJumaa22 from "@/assets/poster-jumaa-22.webp.asset.json";
-import posterJumaa23 from "@/assets/poster-jumaa-23.png.asset.json";
-import posterRamadanAhlan from "@/assets/poster-ramadan-ahlan.webp.asset.json";
-import posterEidMosque from "@/assets/poster-eid-mosque.png.asset.json";
-import posterKhalijServices from "@/assets/poster-khalij-services.jpg.asset.json";
-import posterKhalijAgent from "@/assets/poster-khalij-agent-services.png.asset.json";
-import posterKhalijEngagement from "@/assets/poster-khalij-engagement.png.asset.json";
-import posterKhalijWedding from "@/assets/poster-khalij-wedding.png.asset.json";
-import posterKhalijMawloud from "@/assets/poster-khalij-mawloud.png.asset.json";
-import posterKhalijEidAdha from "@/assets/poster-khalij-eid-adha.png.asset.json";
-import posterKhalijEidFitr from "@/assets/poster-khalij-eid-fitr.png.asset.json";
-import posterKhalijAgentBadge from "@/assets/poster-khalij-agent-badge.webp.asset.json";
-import posterKhalijPosBadge from "@/assets/poster-khalij-pos-badge.webp.asset.json";
-import posterKhalijWeddingPhoto from "@/assets/poster-khalij-wedding-photo-v2.png.asset.json";
-import posterKhalijWeddingHex from "@/assets/poster-khalij-wedding-hex.jpg.asset.json";
 
 const SITE = "https://alkhaleej-connect-hub.lovable.app";
 
@@ -63,8 +36,8 @@ export const Route = createFileRoute("/designs")({
         content: "مكتبة قوالب تهاني للمناسبات — خصّصها باسمك وحمّلها بضغطة.",
       },
       { property: "og:url", content: `${SITE}/designs` },
-      { property: "og:image", content: `${SITE}${posterEid}` },
-      { name: "twitter:image", content: `${SITE}${posterEid}` },
+      { property: "og:image", content: `${SITE}/favicon.png` },
+      { name: "twitter:image", content: `${SITE}/favicon.png` },
     ],
     links: [{ rel: "canonical", href: `${SITE}/designs` }],
   }),
@@ -105,575 +78,15 @@ type Template = {
   title: string;
   occasion: string;
   src: string;
+  category: string;
+  asset_path: string;
   fields: FieldDef[];
   defaults: Record<string, string>;
   layout: Record<string, FieldLayout>;
   photoSlot?: PhotoSlot;
 };
 
-const SIMPLE_FIELDS: FieldDef[] = [
-  {
-    key: "name",
-    label: "الاسم الكامل",
-    placeholder: "مثال: محمد علي الأحمدي",
-    type: "text",
-    dir: "rtl",
-    maxLength: 40,
-    required: true,
-  },
-  {
-    key: "phone",
-    label: "رقم الجوال",
-    placeholder: "+967 7XX XXX XXX",
-    type: "tel",
-    dir: "ltr",
-    maxLength: 20,
-    required: true,
-  },
-];
-
-const MAWLOUD_FIELDS: FieldDef[] = [
-  {
-    key: "name",
-    label: "اسم صاحب الاهداء",
-    placeholder: "مثال: عبدالله",
-    type: "text",
-    dir: "rtl",
-    maxLength: 30,
-    required: true,
-  },
-  {
-    key: "sender",
-    label: "تهنئة مقدمة من",
-    placeholder: "اسم مقدم التهنئة",
-    type: "text",
-    dir: "rtl",
-    maxLength: 40,
-    required: true,
-  },
-  {
-    key: "phone",
-    label: "رقم الجوال",
-    placeholder: "+967 7XX XXX XXX",
-    type: "tel",
-    dir: "ltr",
-    maxLength: 20,
-  },
-  {
-    key: "note",
-    label: "كلمة تهنئة (اختياري)",
-    placeholder: "ألف ألف مبروك",
-    type: "textarea",
-    dir: "rtl",
-    maxLength: 120,
-  },
-];
-
-const SIMPLE_LAYOUT: Record<string, FieldLayout> = {
-  name: { x: 32, y: 56.5, size: 3, color: "#ffffff", dir: "rtl", weight: 900, maxWidth: 44 },
-  phone: {
-    x: 32,
-    y: 61.5,
-    size: 3,
-    color: "#ffffff",
-    dir: "ltr",
-    weight: 800,
-    mono: true,
-    maxWidth: 44,
-  },
-};
-
-const EID_MOSQUE_LAYOUT: Record<string, FieldLayout> = {
-  name: { x: 23.5, y: 83.5, size: 2.2, color: "#ffffff", dir: "rtl", weight: 900, maxWidth: 44 },
-  phone: {
-    x: 23.5,
-    y: 88,
-    size: 2.2,
-    color: "#ffffff",
-    dir: "ltr",
-    weight: 800,
-    mono: true,
-    maxWidth: 44,
-  },
-};
-
-const TEMPLATES: Template[] = [
-  {
-    id: "sabah",
-    title: "صباح الخير",
-    occasion: "تحية الصباح",
-    src: posterSabah,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
-    layout: SIMPLE_LAYOUT,
-  },
-  {
-    id: "khalij-agent-badge",
-    title: "وكيل معتمد وموزع رئيسي",
-    occasion: "الخليج تيليكوم — لكل شبكات الاتصالات",
-    src: posterKhalijAgentBadge.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-  },
-  {
-    id: "khalij-pos-badge",
-    title: "نقطة بيع معتمدة",
-    occasion: "الخليج تيليكوم — لكل شبكات الاتصالات",
-    src: posterKhalijPosBadge.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-  },
-
-  {
-    id: "masaa",
-    title: "مساء الخير",
-    occasion: "تحية المساء",
-    src: posterMasaa,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
-    layout: SIMPLE_LAYOUT,
-  },
-  {
-    id: "jumaa",
-    title: "جمعة مباركة",
-    occasion: "تذكير الجمعة",
-    src: posterJumaa,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
-    layout: SIMPLE_LAYOUT,
-  },
-  {
-    id: "jumaa-gold",
-    title: "جمعة مباركة",
-    occasion: "تصميم ذهبي أبيض",
-    src: posterJumaaGold.url,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
-    layout: SIMPLE_LAYOUT,
-  },
-  {
-    id: "jumaa-salou",
-    title: "صلوا عليه وسلموا تسليماً",
-    occasion: "تذكير الجمعة",
-    src: posterJumaa15.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-  },
-  {
-    id: "jumaa-yawm",
-    title: "يوم الجمعة",
-    occasion: "قال النبي ﷺ",
-    src: posterJumaa21.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-  },
-  {
-    id: "jumaa-kum",
-    title: "جمعتكم مباركة",
-    occasion: "حديث فضل يوم الجمعة",
-    src: posterJumaa22.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-  },
-  {
-    id: "jumaa-kaaba",
-    title: "جمعة مباركة",
-    occasion: "الكعبة المشرفة",
-    src: posterJumaa12.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-  },
-  {
-    id: "jumaa-tayyiba",
-    title: "جمعة طيبة",
-    occasion: "دعاء يوم الجمعة",
-    src: posterJumaa11.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-  },
-  {
-    id: "jumaa-ilman",
-    title: "جمعة مباركة",
-    occasion: "اللهم إنا نسألك علماً نافعاً",
-    src: posterJumaa23.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-  },
-  {
-    id: "ramadan",
-    title: "رمضان كريم",
-    occasion: "حلَّ الشهر الفضيل",
-    src: posterRamadan,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
-    layout: SIMPLE_LAYOUT,
-  },
-  {
-    id: "ramadan-ahlan",
-    title: "أهلاً بشهر رمضان",
-    occasion: "مبارك عليكم الشهر",
-    src: posterRamadanAhlan.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-  },
-  {
-    id: "eid",
-    title: "عيد مبارك",
-    occasion: "بمناسبة العيد السعيد",
-    src: posterEid,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
-    layout: SIMPLE_LAYOUT,
-  },
-  {
-    id: "eid-mosque",
-    title: "عيد مبارك",
-    occasion: "تهنئة عيد بالمسجد",
-    src: posterEidMosque.url,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم العميل", phone: "+967 7XX XXX XXX" },
-    layout: EID_MOSQUE_LAYOUT,
-  },
-  {
-    id: "mawloud",
-    title: "مبارك المولود",
-    occasion: "تهنئة بمناسبة المولود",
-    src: posterMawloud,
-    fields: MAWLOUD_FIELDS,
-    defaults: { name: "اسم المولود", sender: "مقدم التهنئة", phone: "+967 7XX XXX XXX", note: "" },
-    layout: {
-      name: { x: 28, y: 60.6, size: 3.8, color: "#f4d28a", dir: "rtl", weight: 800, maxWidth: 50 },
-      sender: {
-        x: 28,
-        y: 73.1,
-        size: 3.4,
-        color: "#f4d28a",
-        dir: "rtl",
-        weight: 800,
-        maxWidth: 50,
-      },
-      phone: {
-        x: 28,
-        y: 80,
-        size: 2.8,
-        color: "#f4d28a",
-        dir: "ltr",
-        weight: 700,
-        mono: true,
-        maxWidth: 50,
-      },
-      note: { x: 28, y: 86, size: 2.6, color: "#f4d28a", dir: "rtl", weight: 700, maxWidth: 50 },
-    },
-  },
-  {
-    id: "khalij",
-    title: "وكيل معتمد",
-    occasion: "بطاقة الوكيل المعتمد",
-    src: posterKhalij.url,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم الوكيل", phone: "+967 7XX XXX XXX" },
-    layout: {
-      name: { x: 32, y: 59, size: 3, color: "#ffffff", dir: "rtl", weight: 900, maxWidth: 45 },
-      phone: {
-        x: 31,
-        y: 65,
-        size: 3,
-        color: "#ffffff",
-        dir: "ltr",
-        weight: 800,
-        mono: true,
-        maxWidth: 45,
-      },
-    },
-  },
-  {
-    id: "khalij-services",
-    title: "كل الخدمات الرقمية",
-    occasion: "وكيل معتمد — الخليج تيليكوم",
-    src: posterKhalijServices.url,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم الوكيل", phone: "+967 7XX XXX XXX" },
-    layout: {
-      name: { x: 50, y: 62, size: 2.6, color: "#0d3b46", dir: "rtl", weight: 900, maxWidth: 70 },
-      phone: {
-        x: 50,
-        y: 66.5,
-        size: 2.2,
-        color: "#b98a3a",
-        dir: "ltr",
-        weight: 800,
-        mono: true,
-        maxWidth: 70,
-      },
-    },
-  },
-  {
-    id: "khalij-agent",
-    title: "كل الخدمات الرقمية بين يديك",
-    occasion: "وكيل معتمد — الخليج تيليكوم",
-    src: posterKhalijAgent.url,
-    fields: SIMPLE_FIELDS,
-    defaults: { name: "اسم الوكيل", phone: "+967 7XX XXX XXX" },
-    layout: {
-      name: { x: 46, y: 75.5, size: 2.4, color: "#000000", dir: "rtl", weight: 900, maxWidth: 55 },
-      phone: { x: 46, y: 82, size: 2.4, color: "#000000", dir: "ltr", weight: 900, maxWidth: 55 },
-    },
-  },
-  {
-    id: "khalij-engagement",
-    title: "تهانينا بمناسبة الخطوبة",
-    occasion: "تهنئة خطوبة — الخليج تيليكوم",
-    src: posterKhalijEngagement.url,
-    fields: [
-      {
-        key: "toName",
-        label: "تهنئة مقدمة إلى الأخ",
-        placeholder: "اسم المهنّأ",
-        type: "text",
-        dir: "rtl",
-        maxLength: 40,
-        required: true,
-      },
-      {
-        key: "fromName",
-        label: "تهنئة مرسلة من الأخ",
-        placeholder: "اسم مقدم التهنئة",
-        type: "text",
-        dir: "rtl",
-        maxLength: 40,
-        required: true,
-      },
-    ],
-    defaults: { toName: "اسم المهنّأ", fromName: "اسم مقدم التهنئة" },
-    layout: {
-      toName: {
-        x: 42,
-        y: 65.5,
-        size: 2.6,
-        color: "#0d3b46",
-        dir: "rtl",
-        weight: 800,
-        maxWidth: 55,
-      },
-      fromName: {
-        x: 42,
-        y: 78,
-        size: 2.6,
-        color: "#0d3b46",
-        dir: "rtl",
-        weight: 800,
-        maxWidth: 55,
-      },
-    },
-  },
-  {
-    id: "khalij-wedding",
-    title: "تهانينا بمناسبة الزواج",
-    occasion: "تهنئة زواج — الخليج تيليكوم",
-    src: posterKhalijWedding.url,
-    fields: [
-      {
-        key: "toName",
-        label: "تهنئة مقدمة إلى الأخ",
-        placeholder: "اسم المهنّأ",
-        type: "text",
-        dir: "rtl",
-        maxLength: 40,
-        required: true,
-      },
-      {
-        key: "fromName",
-        label: "تهنئة مرسلة من الأخ",
-        placeholder: "اسم مقدم التهنئة",
-        type: "text",
-        dir: "rtl",
-        maxLength: 40,
-        required: true,
-      },
-    ],
-    defaults: { toName: "اسم المهنّأ", fromName: "اسم مقدم التهنئة" },
-    layout: {
-      toName: {
-        x: 42,
-        y: 65.5,
-        size: 2.6,
-        color: "#0d3b46",
-        dir: "rtl",
-        weight: 800,
-        maxWidth: 55,
-      },
-      fromName: {
-        x: 42,
-        y: 78,
-        size: 2.6,
-        color: "#0d3b46",
-        dir: "rtl",
-        weight: 800,
-        maxWidth: 55,
-      },
-    },
-  },
-  {
-    id: "khalij-mawloud",
-    title: "تهانينا بمناسبة المولود الجديد",
-    occasion: "تهنئة مولود — الخليج تيليكوم",
-    src: posterKhalijMawloud.url,
-    fields: [
-      {
-        key: "toName",
-        label: "تهنئة مقدمة إلى الأخ",
-        placeholder: "اسم المهنّأ",
-        type: "text",
-        dir: "rtl",
-        maxLength: 40,
-        required: true,
-      },
-      {
-        key: "fromName",
-        label: "تهنئة مرسلة من الأخ",
-        placeholder: "اسم مقدم التهنئة",
-        type: "text",
-        dir: "rtl",
-        maxLength: 40,
-        required: true,
-      },
-    ],
-    defaults: { toName: "اسم المهنّأ", fromName: "اسم مقدم التهنئة" },
-    layout: {
-      toName: { x: 42, y: 62, size: 2.4, color: "#0d3b46", dir: "rtl", weight: 800, maxWidth: 55 },
-      fromName: {
-        x: 42,
-        y: 75,
-        size: 2.4,
-        color: "#0d3b46",
-        dir: "rtl",
-        weight: 800,
-        maxWidth: 55,
-      },
-    },
-  },
-  {
-    id: "khalij-eid-adha",
-    title: "تهنئة عيد الأضحى المبارك",
-    occasion: "عيد الأضحى — الخليج تيليكوم",
-    src: posterKhalijEidAdha.url,
-    fields: [
-      {
-        key: "fromName",
-        label: "تهنئة مقدمة من الأخ",
-        placeholder: "اسم مقدم التهنئة",
-        type: "text",
-        dir: "rtl",
-        maxLength: 40,
-        required: true,
-      },
-    ],
-    defaults: { fromName: "اسم مقدم التهنئة" },
-    layout: {
-      fromName: {
-        x: 42,
-        y: 78,
-        size: 2.6,
-        color: "#0d3b46",
-        dir: "rtl",
-        weight: 800,
-        maxWidth: 45,
-      },
-    },
-  },
-  {
-    id: "khalij-eid-fitr",
-    title: "تهنئة عيد الفطر المبارك",
-    occasion: "عيد الفطر — الخليج تيليكوم",
-    src: posterKhalijEidFitr.url,
-    fields: [
-      {
-        key: "fromName",
-        label: "تهنئة مقدمة من الأخ",
-        placeholder: "اسم مقدم التهنئة",
-        type: "text",
-        dir: "rtl",
-        maxLength: 40,
-        required: true,
-      },
-    ],
-    defaults: { fromName: "اسم مقدم التهنئة" },
-    layout: {
-      fromName: {
-        x: 42,
-        y: 78,
-        size: 2.6,
-        color: "#0d3b46",
-        dir: "rtl",
-        weight: 800,
-        maxWidth: 45,
-      },
-    },
-  },
-  {
-    id: "khalij-wedding-photo",
-    title: "مبارك الزواج (مع صورة)",
-    occasion: "أرفق صورتك وتُدمج داخل الإطار",
-    src: posterKhalijWeddingPhoto.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-    photoSlot: { x: 24.8, y: 20.3, w: 50.3, h: 42.3, shape: "arch" },
-  },
-  {
-    id: "khalij-wedding-hex",
-    title: "مبارك الزواج — إطار ماسي (مع صورة)",
-    occasion: "أرفق صورتك وتُدمج داخل الإطار الذهبي",
-    src: posterKhalijWeddingHex.url,
-    fields: [],
-    defaults: {},
-    layout: {},
-    photoSlot: { x: 23.2, y: 19.0, w: 53.5, h: 45.6, shape: "hex" },
-  },
-];
-
-/** تصنيف القوالب إلى مجموعات رئيسية */
-const CATEGORY_OF: Record<string, string> = {
-  sabah: "تحيات الصباح والمساء",
-  masaa: "تحيات الصباح والمساء",
-  jumaa: "تصاميم يوم الجمعة",
-  "jumaa-gold": "تصاميم يوم الجمعة",
-  "jumaa-salou": "تصاميم يوم الجمعة",
-  "jumaa-yawm": "تصاميم يوم الجمعة",
-  "jumaa-kum": "تصاميم يوم الجمعة",
-  "jumaa-kaaba": "تصاميم يوم الجمعة",
-  "jumaa-tayyiba": "تصاميم يوم الجمعة",
-  "jumaa-ilman": "تصاميم يوم الجمعة",
-  ramadan: "رمضان",
-  "ramadan-ahlan": "رمضان",
-  eid: "تصاميم الأعياد",
-  "eid-mosque": "تصاميم الأعياد",
-  "khalij-eid-adha": "تصاميم الأعياد",
-  "khalij-eid-fitr": "تصاميم الأعياد",
-  mawloud: "تهاني المواليد",
-  "khalij-mawloud": "تهاني المواليد",
-  "khalij-engagement": "خطوبة وزواج",
-  "khalij-wedding": "خطوبة وزواج",
-  "khalij-wedding-photo": "خطوبة وزواج",
-  "khalij-wedding-hex": "خطوبة وزواج",
-  khalij: "بطاقات الوكلاء",
-  "khalij-services": "بطاقات الوكلاء",
-  "khalij-agent": "بطاقات الوكلاء",
-  "khalij-agent-badge": "بطاقات الوكلاء",
-  "khalij-pos-badge": "بطاقات الوكلاء",
-};
-
 const ALL_CATEGORY = "كل التصاميم";
-const categoryOf = (id: string) => CATEGORY_OF[id] ?? "تصاميم أخرى";
 
 function useSession() {
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
@@ -690,70 +103,109 @@ function useSession() {
   return userId;
 }
 
-type TemplateMeta = { hidden: boolean; sort_order: number };
+type TemplateMeta = { hidden: boolean; sort_order: number; is_public: boolean };
 
 function DesignsPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const userId = useSession();
-  const [meta, setMeta] = useState<Record<string, TemplateMeta>>({});
-
+  const queryClient = useQueryClient();
   const { data: adminData } = useQuery({
     queryKey: ["admin-status", userId],
     queryFn: () => getMyAdminStatus(),
     enabled: !!userId,
-    staleTime: 60_000,
+    staleTime: 0,
   });
-  const adminMode = Boolean(adminData?.isAdmin);
-
-  // Load template metadata (hidden + sort_order) from cloud for all visitors
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from("template_layouts")
-        .select("template_id, hidden, sort_order");
-      if (cancelled) return;
-      const map: Record<string, TemplateMeta> = {};
-      for (const row of (data ?? []) as Array<{
-        template_id: string;
-        hidden: boolean | null;
-        sort_order: number | null;
-      }>) {
-        map[row.template_id] = {
-          hidden: Boolean(row.hidden),
-          sort_order: row.sort_order ?? 1000,
+  const adminMode = Boolean(userId && adminData?.isAdmin);
+  const catalogKey = ["design-catalog", userId, adminMode];
+  const {
+    data: catalog,
+    isPending: catalogLoading,
+    isError: catalogError,
+  } = useQuery({
+    queryKey: catalogKey,
+    enabled: userId !== undefined,
+    queryFn: async () => {
+      const [designs, layouts] = await Promise.all([
+        supabase
+          .from("design_catalog")
+          .select("template_id,asset_path,default_sort,definition")
+          .order("default_sort"),
+        supabase.from("template_layouts").select("template_id,hidden,sort_order,is_public"),
+      ]);
+      if (designs.error || layouts.error) throw new Error("تعذّر تحميل معرض التصاميم");
+      const map = new Map((layouts.data ?? []).map((l) => [l.template_id, l]));
+      return (designs.data ?? []).flatMap((d) => {
+        const l = map.get(d.template_id);
+        if (!l || (!adminMode && (l.hidden || !l.is_public))) return [];
+        const def = d.definition as unknown as Omit<Template, "id" | "src" | "asset_path">;
+        const tpl: Template = {
+          ...def,
+          id: d.template_id,
+          asset_path: d.asset_path,
+          src: `/api/design-image/${encodeURIComponent(d.template_id)}`,
         };
-      }
-      setMeta(map);
-    })();
+        return [
+          {
+            tpl,
+            hidden: l.hidden || !l.is_public,
+            order: l.sort_order ?? d.default_sort,
+            fallback: d.default_sort,
+            meta: { hidden: l.hidden, sort_order: l.sort_order, is_public: l.is_public },
+          },
+        ];
+      });
+    },
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: true,
+  });
+  // Only authenticated administrators receive private blobs. Revoke them on
+  // logout, catalog changes or unmount; public images use the anonymous route.
+  const [privateImages, setPrivateImages] = useState<Record<string, string>>({});
+  useEffect(() => {
+    setPrivateImages({});
+    if (!adminMode || !catalog) return;
+    let cancelled = false;
+    const urls: string[] = [];
+    const hidden = catalog.filter((x) => x.hidden);
+    Promise.all(
+      hidden.map(async ({ tpl }) => {
+        const { data } = await supabase.storage
+          .from("design-templates-private")
+          .download(tpl.asset_path);
+        if (!data || cancelled) return null;
+        const blobUrl = URL.createObjectURL(data);
+        urls.push(blobUrl);
+        return [tpl.id, blobUrl] as const;
+      }),
+    ).then((values) => {
+      if (!cancelled) setPrivateImages(Object.fromEntries(values.filter((v) => v !== null)));
+    });
     return () => {
       cancelled = true;
+      urls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, []);
-
-  const orderedTemplates = useMemo(() => {
-    const list = TEMPLATES.map((tpl, i) => ({
-      tpl,
-      hidden: meta[tpl.id]?.hidden ?? false,
-      order: meta[tpl.id]?.sort_order ?? 1000 + i,
-      fallback: i,
-    }));
-    list.sort((a, b) => a.order - b.order || a.fallback - b.fallback);
-    return list;
-  }, [meta]);
-
-  const visibleTemplates = useMemo(
-    () => (adminMode ? orderedTemplates : orderedTemplates.filter((t) => !t.hidden)),
-    [orderedTemplates, adminMode],
+  }, [adminMode, catalog]);
+  const orderedTemplates = useMemo(
+    () =>
+      (catalog ?? [])
+        .filter((x) => adminMode || !x.hidden)
+        .map((x) => ({
+          ...x,
+          tpl: { ...x.tpl, src: x.hidden ? (privateImages[x.tpl.id] ?? "") : x.tpl.src },
+        }))
+        .sort((a, b) => a.order - b.order || a.fallback - b.fallback),
+    [catalog, adminMode, privateImages],
   );
-
+  const visibleTemplates = orderedTemplates;
+  const meta = Object.fromEntries(orderedTemplates.map((x) => [x.tpl.id, x.meta]));
   const [activeCategory, setActiveCategory] = useState<string>(ALL_CATEGORY);
   const [query, setQuery] = useState("");
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
     for (const item of visibleTemplates) {
-      const c = categoryOf(item.tpl.id);
+      const c = item.tpl.category;
       counts.set(c, (counts.get(c) ?? 0) + 1);
     }
     return [
@@ -766,49 +218,40 @@ function DesignsPage() {
     () =>
       visibleTemplates.filter(
         (t) =>
-          (activeCategory === ALL_CATEGORY || categoryOf(t.tpl.id) === activeCategory) &&
+          (activeCategory === ALL_CATEGORY || t.tpl.category === activeCategory) &&
           (adminMode ||
             !query.trim() ||
-            `${t.tpl.title} ${t.tpl.occasion} ${categoryOf(t.tpl.id)}`
+            `${t.tpl.title} ${t.tpl.occasion} ${t.tpl.category}`
               .toLocaleLowerCase()
               .includes(query.trim().toLocaleLowerCase())),
       ),
     [visibleTemplates, activeCategory, query, adminMode],
   );
 
-  const activeTpl = TEMPLATES.find((t) => t.id === openId) ?? null;
+  const activeTpl = visibleTemplates.find((t) => t.tpl.id === openId && t.tpl.src)?.tpl ?? null;
 
   const persistMeta = async (templateId: string, patch: Partial<TemplateMeta>) => {
-    const current = meta[templateId] ?? { hidden: false, sort_order: 1000 };
-    const next = { ...current, ...patch };
-    setMeta((p) => ({ ...p, [templateId]: next }));
-    // Try UPDATE first to avoid overwriting existing layout jsonb
-    const { data: updated, error: updErr } = await supabase
+    if (!adminMode || !meta[templateId]) return;
+    const { error } = await supabase
       .from("template_layouts")
-      .update({ hidden: next.hidden, sort_order: next.sort_order })
-      .eq("template_id", templateId)
-      .select("template_id");
-    if (updErr) return;
-    if (!updated || updated.length === 0) {
-      // No row yet — insert with empty layout placeholder
-      await supabase.from("template_layouts").insert({
-        template_id: templateId,
-        layout: {} as never,
-        hidden: next.hidden,
-        sort_order: next.sort_order,
-      });
+      .update(patch)
+      .eq("template_id", templateId);
+    if (error) {
+      alert("تعذّر حفظ التعديل. يرجى المحاولة لاحقًا.");
+      return;
     }
+    await queryClient.invalidateQueries({ queryKey: ["design-catalog"] });
   };
 
   const toggleHidden = async (templateId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    const currentlyHidden = meta[templateId]?.hidden ?? false;
+    const currentlyHidden = Boolean(meta[templateId]?.hidden || !meta[templateId]?.is_public);
     if (
       !currentlyHidden &&
-      !window.confirm("هل تريد حذف هذا القالب من الموقع؟ سيختفي عن جميع الزوار.")
+      !window.confirm("هل تريد جعل هذا القالب خاصًا بالمسؤول؟ لن يستطيع الزوار الوصول إليه.")
     )
       return;
-    await persistMeta(templateId, { hidden: !currentlyHidden });
+    await persistMeta(templateId, { hidden: !currentlyHidden, is_public: currentlyHidden });
   };
 
   const move = async (templateId: string, direction: -1 | 1, e: React.MouseEvent) => {
@@ -834,7 +277,9 @@ function DesignsPage() {
   };
 
   const signOut = async () => {
+    setOpenId(null);
     await supabase.auth.signOut();
+    queryClient.removeQueries({ queryKey: ["design-catalog"] });
   };
 
   return (
@@ -917,7 +362,15 @@ function DesignsPage() {
         <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">
           {shownTemplates.length} تصميم
         </p>
-        {shownTemplates.length === 0 && (
+        {catalogLoading && (
+          <p className="mt-6 text-center text-muted-foreground">جاري تحميل التصاميم…</p>
+        )}
+        {catalogError && (
+          <p role="alert" className="mt-6 text-center text-destructive">
+            تعذّر تحميل التصاميم. يرجى تحديث الصفحة.
+          </p>
+        )}
+        {!catalogLoading && !catalogError && shownTemplates.length === 0 && (
           <div className="premium-empty mt-6">
             لا توجد تصاميم مطابقة.{" "}
             <button
@@ -967,7 +420,7 @@ function DesignsPage() {
                     <button
                       type="button"
                       onClick={(e) => toggleHidden(tpl.id, e)}
-                      title={isHidden ? "إظهار للزوار" : "حذف من الموقع"}
+                      title={isHidden ? "إظهار للزوار" : "جعل القالب خاصًا"}
                       className={`grid h-8 w-8 place-items-center rounded-full shadow-md ring-1 transition-colors ${isHidden ? "bg-background/90 text-primary ring-primary hover:bg-primary hover:text-primary-foreground" : "bg-destructive text-destructive-foreground ring-destructive hover:bg-destructive/90"}`}
                     >
                       {isHidden ? <EyeOff className="h-4 w-4" /> : <Trash2 className="h-4 w-4" />}
@@ -975,12 +428,18 @@ function DesignsPage() {
                   </div>
                 )}
                 <div className="premium-design-image relative w-full overflow-hidden">
-                  <img
-                    src={tpl.src}
-                    alt={tpl.title}
-                    className="block h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
-                    loading="lazy"
-                  />
+                  {tpl.src ? (
+                    <img
+                      src={tpl.src}
+                      alt={tpl.title}
+                      className="block h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <p className="p-8 text-center text-muted-foreground">
+                      جاري تحميل القالب الخاص…
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
@@ -994,6 +453,7 @@ function DesignsPage() {
                   </div>
                   <button
                     type="button"
+                    disabled={!tpl.src}
                     aria-label={`تخصيص ${tpl.title}`}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -1120,12 +580,15 @@ function TemplateModal({
   const download = async () => {
     const img = imgRef.current;
     if (!img) return;
-    if (!img.complete)
-      await new Promise<void>((res) => {
-        img.onload = () => res();
-      });
-    const w = img.naturalWidth || 1024;
-    const h = img.naturalHeight || 1365;
+    try {
+      await img.decode();
+    } catch {
+      alert("تعذّر تحميل صورة القالب؛ قد يكون القالب خاصًا أو غير متاح.");
+      return;
+    }
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;

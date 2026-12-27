@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Save, RotateCcw } from "lucide-react";
-import posterMawloud from "@/assets/poster-mawloud.png?format=webp&quality=78&as=src";
+const posterMawloud = "/api/design-image/mawloud";
 import { drawCard, loadSettings, saveSettings } from "./mawloud.index";
 
 export const Route = createFileRoute("/mawloud/settings")({
@@ -19,6 +19,7 @@ const DEFAULTS = {
 function SettingsPage() {
   const [settings, setSettings] = useState(DEFAULTS);
   const [saved, setSaved] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -27,6 +28,7 @@ function SettingsPage() {
     setSettings(loadSettings());
     const img = new Image();
     img.crossOrigin = "anonymous";
+    img.onerror = () => setUnavailable(true);
     img.src = posterMawloud;
     img.onload = () => {
       imgRef.current = img;
@@ -68,13 +70,7 @@ function SettingsPage() {
     saveSettings(DEFAULTS);
   };
 
-  const Field = ({
-    title,
-    field,
-  }: {
-    title: string;
-    field: "recipient" | "sender";
-  }) => {
+  const Field = ({ title, field }: { title: string; field: "recipient" | "sender" }) => {
     const v = settings[field];
     return (
       <div className="rounded-2xl border border-border bg-card p-5">
@@ -162,9 +158,7 @@ function SettingsPage() {
                 إرجاع الافتراضي
               </button>
               {saved && (
-                <span className="self-center text-sm font-bold text-primary">
-                  ✓ تم الحفظ
-                </span>
+                <span className="self-center text-sm font-bold text-primary">✓ تم الحفظ</span>
               )}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -174,6 +168,11 @@ function SettingsPage() {
 
           <section className="rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)]">
             <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
+              {unavailable && (
+                <p role="alert" className="p-6 text-center text-muted-foreground">
+                  هذا القالب غير متاح حاليًا.
+                </p>
+              )}
               <canvas ref={canvasRef} className="block h-auto w-full" />
             </div>
             <p className="mt-3 text-center text-xs text-muted-foreground">
