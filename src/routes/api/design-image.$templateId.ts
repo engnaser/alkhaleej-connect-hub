@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-// Anonymous image route: database and storage RLS recheck visibility for each
-// request. No service-role key and no long-lived signed URL are used here.
+// Anonymous image route: use an unprivileged database client to verify the
+// requested design is published before reading its exact private object.
+// The storage service key is server-only; no signed URLs are exposed.
 export const Route = createFileRoute("/api/design-image/$templateId")({
   server: {
     handlers: {
@@ -19,12 +20,22 @@ export const Route = createFileRoute("/api/design-image/$templateId")({
           });
           const { data: row, error } = await client
             .from("design_catalog")
-            .select("asset_path")
+            .select("asset_path,template_layouts!inner(hidden,is_public)")
             .eq("template_id", params.templateId)
+            .eq("template_layouts.hidden", false)
+            .eq("template_layouts.is_public", true)
             .maybeSingle();
-          if (error || !row)
+          if (
+            error ||
+            !row ||
+            row.template_layouts?.hidden !== false ||
+            row.template_layouts?.is_public !== true
+          )
             return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
-          const { data: image, error: imageError } = await client.storage
+          // Never use a caller-supplied path. The row above passed anonymous
+          // RLS and the explicit published predicates.
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: image, error: imageError } = await supabaseAdmin.storage
             .from("design-templates-private")
             .download(row.asset_path);
           if (imageError || !image)
